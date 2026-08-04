@@ -64,10 +64,12 @@ service cloud.firestore {
 
     // ─── Forge Applications collection ─────────────────────────────────────────
     // - Anyone can submit (create) a forge application.
-    // - Only admins can read, update, or delete applications for security and review.
+    // - Anyone can read approved projects.
+    // - Only admins can read all, update, or delete applications for security and review.
     match /forge_applications/{applicationId} {
       allow create: if true;
-      allow read, update, delete: if isAdmin();
+      allow read: if resource.data.status == 'approved' || isAdmin();
+      allow update, delete: if isAdmin();
     }
 
     // ─── Helper: check caller is an admin ────────────────────────────────────

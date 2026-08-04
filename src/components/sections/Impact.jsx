@@ -1,15 +1,60 @@
-import React from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
+import React, { useEffect, useState, useRef } from 'react';
+import { motion, useInView, useReducedMotion } from 'framer-motion';
 import Section from '../layout/Section';
-import TiltedCard from '../reactbits/TiltedCard';
 import comingSoonSketch from '../../assets/coming_soon_sketch.png';
+import { collection, query, where, orderBy, onSnapshot } from 'firebase/firestore';
+import { db } from '../../firebase';
+import { ExternalLink, Plus, Globe, Phone } from 'lucide-react';
+import { FaLinkedinIn } from 'react-icons/fa';
+import {
+  Dialog,
+  DialogTrigger,
+  DialogContainer,
+  DialogContent,
+  DialogImage,
+  DialogTitle,
+  DialogDescription,
+  DialogClose,
+} from '../ui/linear-card';
 
 /**
  * Redesigned Impact Projects Section.
- * Style: Lined paper, spiral binder wire loops, graph grid, torn pages, tapes, and paperclips.
+ * Style: Clean and modern responsive grid matching the Past Events cards.
+ * Loads approved forge applications from Firestore dynamically.
  */
 export default function Impact() {
   const shouldReduceMotion = useReducedMotion();
+  const [projects, setProjects] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    // Query approved forge applications sorted by displayOrder (asc) then createdAt (desc)
+    const q = query(
+      collection(db, 'forge_applications'),
+      where('status', '==', 'approved'),
+      orderBy('displayOrder', 'asc'),
+      orderBy('createdAt', 'desc')
+    );
+
+    const unsubscribe = onSnapshot(
+      q,
+      (snap) => {
+        const docs = snap.docs.map((d) => ({
+          id: d.id,
+          ...d.data(),
+          createdAt: d.data().createdAt?.toDate?.() || d.data().createdAt
+        }));
+        setProjects(docs);
+        setLoading(false);
+      },
+      (err) => {
+        console.error('[Impact Projects] Fetch error:', err);
+        setLoading(false);
+      }
+    );
+
+    return () => unsubscribe();
+  }, []);
 
   const getTransition = (duration, delay = 0) => {
     if (shouldReduceMotion) {
@@ -22,7 +67,7 @@ export default function Impact() {
     <Section id="impact" tone="light" className="relative">
       
       {/* Section Header */}
-      <div className="relative flex flex-col md:flex-row md:items-end justify-between mb-4 md:mb-6 gap-6 z-10">
+      <div className="relative flex flex-col md:flex-row md:items-end justify-between mb-8 gap-6 z-10">
         
         {/* Left Side: Tagline, Title, Description */}
         <div className="max-w-[620px]">
@@ -34,323 +79,257 @@ export default function Impact() {
           <h2 className="font-display font-semibold text-[38px] sm:text-[48px] tracking-tight text-ink mb-4 leading-tight relative">
             Impact <span className="relative inline-block">
               <span className="font-cursive text-purple text-[46px] sm:text-[56px] leading-none inline-block rotate-[-2deg] ml-1">  Projects  </span>
-              {/* Hand-drawn underline under Projects */}
-             
             </span>
-    
           </h2>
           <p className="max-w-[46ch] text-[14px] sm:text-[15px] text-ink/65 leading-relaxed font-body mt-4">
             Real software shipped by students to solve real campus problems.
           </p>
         </div>
 
-        {/* Right Side: Hand-drawn Swipe indicator (Commented out for Coming Soon) */}
-        {/* <div className="flex items-center gap-2 select-none self-start md:self-end">
-          <span className="font-cursive text-purple text-[17px] font-medium leading-none rotate-[-4deg] mr-1 block">
-            Swipe or scroll
-          </span>
-          <div className="text-purple w-16 h-6">
-            <svg viewBox="0 0 100 30" className="w-full h-full fill-none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
-              <path d="M 5 20 Q 40 10 70 15 T 90 10" />
-              <path d="M 82 5 L 90 10 L 84 18" />
-            </svg>
+        {/* Right Side: Click indicator (only if projects are loaded) */}
+        {!loading && projects.length > 0 && (
+          <div className="flex items-center gap-2 select-none self-start md:self-end">
+            <span className="font-cursive text-purple text-[17px] font-medium leading-none rotate-[-4deg] mr-1 block">
+              Click to expand
+            </span>
+            <div className="text-purple w-16 h-6">
+              <svg viewBox="0 0 100 30" className="w-full h-full fill-none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
+                <path d="M 5 20 Q 40 10 70 15 T 90 10" />
+                <path d="M 82 5 L 90 10 L 84 18" />
+              </svg>
+            </div>
           </div>
-        </div> */}
+        )}
       </div>
 
-      {/* Centered Coming Soon Illustration */}
-      <div className="relative z-10 w-full max-w-[1100px] mx-auto flex items-center justify-center select-none pt-0 pb-6 mb-12">
-        <img 
-          src={comingSoonSketch} 
-          alt="Impact Projects Coming Soon" 
-          className="w-full h-auto object-contain max-h-[1100px]" 
-        />
-      </div>
-
-      {/* Horizontal Scroll Rail (Commented out as there are no projects yet) */}
-      {/* 
-      <div className="flex overflow-x-auto gap-8 md:gap-10 pb-12 snap-x snap-mandatory scroll-smooth -mx-6 px-6 lg:mx-0 lg:px-0 scrollbar-hide relative z-10 pt-4">
-        
-        <TiltedCard className="w-[300px] md:w-[325px] h-[390px] bg-transparent border-0 overflow-visible relative">
-          <div className="absolute top-[-4px] left-[32px] z-30 rotate-[-12deg] drop-shadow-[0_2px_4px_rgba(0,0,0,0.12)]">
-            <svg viewBox="0 0 24 24" className="w-10 h-10 text-purple" fill="none" stroke="currentColor" strokeWidth="2.25" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M9 18V9.5a3.5 3.5 0 0 1 7 0v9a5 5 0 0 1-10 0v-11a7 7 0 0 1 14 0v10" />
-            </svg>
-          </div>
-
-          <div className="absolute left-0 top-0 bottom-0 w-8 border-r border-[#E9E5F3] flex flex-col justify-between py-6 z-20 bg-white/10 select-none">
-            {Array.from({ length: 9 }).map((_, i) => (
-              <div key={i} className="relative flex items-center justify-center h-6">
-                <div className="absolute left-[-2px] w-6 h-4 border-2 border-gray-400/40 rounded-full border-r-transparent rotate-[-15deg] z-30" />
-                <div className="w-2.5 h-2.5 rounded-full bg-[#FCFCFC] border border-gray-300 shadow-[inset_1px_1px_2px_rgba(0,0,0,0.08)] z-10" />
-              </div>
-            ))}
-          </div>
-
-          <div 
-            style={{
-              backgroundImage: 'repeating-linear-gradient(#fff, #fff 24px, #ECE8F7 24px, #ECE8F7 25px)',
-              clipPath: 'polygon(0% 0%, 100% 0%, 100% calc(100% - 20px), calc(100% - 20px) 100%, 0% 100%)'
-            }}
-            className="relative w-full h-full bg-white text-ink pl-12 pr-6 py-6 border border-hairline rounded-[2px] shadow-[2px_12px_28px_rgba(0,0,0,0.06)] flex flex-col justify-between"
-          >
-            <div className="absolute left-10 top-0 bottom-0 w-[1.5px] bg-[#FFA0A0]" />
-
-            <div 
-              className="absolute bottom-0 right-0 w-5 h-5 rounded-tl-[4px] shadow-[-1px_-1px_3px_rgba(0,0,0,0.08)] pointer-events-none"
-              style={{
-                background: 'linear-gradient(135deg, rgba(0,0,0,0.15) 0%, rgba(0,0,0,0.05) 50%, rgba(255,255,255,0.15) 100%)',
-                backgroundColor: '#CDC0FC'
-              }}
-            />
-
-            <div className="flex justify-between items-center z-10 relative mt-2">
-              <span className="font-cursive text-2xl font-bold text-purple select-none">
-                01.
-              </span>
-              <span className="font-mono text-[9px] font-bold uppercase tracking-wider text-purple bg-[#F3EEFF] border border-purple-400/35 px-2.5 py-0.5 rounded-full select-none">
-                VERIFIED
-              </span>
-            </div>
-
-            <div className="flex items-center justify-center my-3 z-10 relative">
-              <svg viewBox="0 0 64 64" className="w-24 h-14 text-purple" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-                <ellipse cx="32" cy="32" rx="6" ry="4" />
-                <path d="M 28 30 L 16 20 M 36 30 L 48 20 M 28 34 L 16 44 M 36 34 L 48 44" />
-                <line x1="12" y1="20" x2="20" y2="20" />
-                <line x1="44" y1="20" x2="52" y2="20" />
-                <line x1="12" y1="44" x2="20" y2="44" />
-                <line x1="44" y1="44" x2="52" y2="44" />
-                <path d="M 10 18 Q 16 22 22 18" />
-                <path d="M 42 18 Q 48 22 54 18" />
-                <path d="M 10 42 Q 16 46 22 42" />
-                <path d="M 42 42 Q 48 46 54 42" />
-                <path d="M 32 36 L 32 40 M 30 40 L 34 40" />
-              </svg>
-            </div>
-
-            <div className="z-10 relative">
-              <h3 className="font-display font-bold text-xl text-ink leading-tight mb-2">
-                AeroScribe
-              </h3>
-              <p className="text-[12px] sm:text-[13px] text-ink/75 leading-relaxed font-body min-h-[54px]">
-                An IoT telemetry visualizer that maps real-time UAV coordinates and sensor data to a web-based dashboard.
-              </p>
-            </div>
-
-            <div className="border-t border-hairline/80 pt-4 flex gap-1.5 z-10 relative">
-              <span className="font-mono text-[9px] uppercase font-semibold text-purple bg-[#F3EEFF] border border-purple-400/25 px-2 py-0.5 rounded-full select-none">
-                REACT
-              </span>
-              <span className="font-mono text-[9px] uppercase font-semibold text-purple bg-[#F3EEFF] border border-purple-400/25 px-2 py-0.5 rounded-full select-none">
-                THREE.JS
-              </span>
-              <span className="font-mono text-[9px] uppercase font-semibold text-purple bg-[#F3EEFF] border border-purple-400/25 px-2 py-0.5 rounded-full select-none">
-                WEBSOCKETS
-              </span>
-            </div>
-          </div>
-        </TiltedCard>
-
-        <TiltedCard className="w-[300px] md:w-[325px] h-[390px] bg-transparent border-0 overflow-visible relative pt-4 rotate-[1.5deg]">
-          <div className="absolute top-0 left-[calc(50%-45px)] w-[90px] h-6 bg-[#C1B5F3]/70 border-l border-r border-dashed border-purple-400/30 rotate-[-1.5deg] shadow-sm z-20" />
-
-          <div 
-            style={{
-              backgroundImage: 'repeating-linear-gradient(#fff, #fff 24px, #ECE8F7 24px, #ECE8F7 25px)',
-              clipPath: 'polygon(0% 0%, 100% 0%, 100% 92%, 98% 95%, 96% 92%, 94% 95%, 92% 92%, 90% 95%, 88% 92%, 86% 95%, 84% 92%, 82% 95%, 80% 92%, 78% 95%, 76% 92%, 74% 95%, 72% 92%, 70% 95%, 68% 92%, 66% 95%, 64% 92%, 62% 95%, 60% 92%, 58% 95%, 56% 92%, 54% 95%, 52% 92%, 50% 95%, 48% 92%, 46% 95%, 44% 92%, 42% 95%, 40% 92%, 38% 95%, 36% 92%, 34% 95%, 32% 92%, 30% 95%, 28% 92%, 26% 95%, 24% 92%, 22% 95%, 20% 92%, 18% 95%, 16% 92%, 14% 95%, 12% 92%, 10% 95%, 8% 92%, 6% 95%, 4% 92%, 2% 95%, 0% 92%)'
-            }}
-            className="relative w-full h-[calc(100%-16px)] bg-white text-ink px-6 py-6 border border-hairline rounded-[2px] shadow-[2px_12px_28px_rgba(0,0,0,0.06)] flex flex-col justify-between"
-          >
-            <div className="absolute left-6 top-0 bottom-0 w-[1.5px] bg-[#FFA0A0]" />
-
-            <div className="flex justify-between items-center z-10 relative mt-2 pl-4">
-              <span className="font-cursive text-2xl font-bold text-purple select-none">
-                02.
-              </span>
-              <span className="font-mono text-[9px] font-bold uppercase tracking-wider text-purple bg-[#F3EEFF] border border-purple-400/35 px-2.5 py-0.5 rounded-full select-none">
-                BUILDING
-              </span>
-            </div>
-
-            <div className="flex items-center justify-center my-3 z-10 relative pl-4">
-              <svg viewBox="0 0 64 64" className="w-24 h-14 text-purple" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M 24 38 L 40 38 L 44 42 L 20 42 Z" />
-                <path d="M 26 38 L 26 30 L 38 30 L 38 38" />
-                <circle cx="20" cy="22" r="3.5" />
-                <path d="M 14 36 C 14 30, 24 30, 24 36" />
-                <path d="M 18 30 L 22 34" />
-                <circle cx="44" cy="22" r="3.5" />
-                <path d="M 38 36 C 38 30, 48 30, 48 36" />
-                <path d="M 46 30 L 42 34" />
-              </svg>
-            </div>
-
-            <div className="z-10 relative pl-4">
-              <h3 className="font-display font-bold text-xl text-ink leading-tight mb-2">
-                CampusConnect
-              </h3>
-              <p className="text-[12px] sm:text-[13px] text-ink/75 leading-relaxed font-body min-h-[54px]">
-                A skill-based peer-pairing portal connecting junior developers with senior mentors across active learning circles.
-              </p>
-            </div>
-
-            <div className="border-t border-hairline/80 pt-4 pb-4 flex gap-1.5 z-10 relative pl-4">
-              <span className="font-mono text-[9px] uppercase font-semibold text-purple bg-[#F3EEFF] border border-purple-400/25 px-2 py-0.5 rounded-full select-none">
-                NEXT.JS
-              </span>
-              <span className="font-mono text-[9px] uppercase font-semibold text-purple bg-[#F3EEFF] border border-purple-400/25 px-2 py-0.5 rounded-full select-none">
-                POSTGRESQL
-              </span>
-              <span className="font-mono text-[9px] uppercase font-semibold text-purple bg-[#F3EEFF] border border-purple-400/25 px-2 py-0.5 rounded-full select-none">
-                TAILWIND
-              </span>
-            </div>
-          </div>
-        </TiltedCard>
-
-        <TiltedCard className="w-[300px] md:w-[325px] h-[390px] bg-transparent border-0 overflow-visible relative pt-4 rotate-[-1.2deg]">
-          <div className="absolute top-0 left-[calc(50%-45px)] w-[90px] h-6 bg-[#C1B5F3]/70 border-l border-r border-dashed border-purple-400/30 rotate-[1deg] shadow-sm z-20" />
-
-          <div 
-            style={{
-              background: 'linear-gradient(90deg, rgba(124,58,237,0.03) 1px, transparent 1px), linear-gradient(rgba(124,58,237,0.03) 1px, transparent 1px)',
-              backgroundSize: '15px 15px',
-              backgroundColor: '#FCFCFC',
-              clipPath: 'polygon(0% 0%, 100% 0%, 100% calc(100% - 20px), calc(100% - 20px) 100%, 0% 100%)'
-            }}
-            className="relative w-full h-[calc(100%-16px)] text-ink px-6 py-6 border border-hairline rounded-[2px] shadow-[2px_12px_28px_rgba(0,0,0,0.06)] flex flex-col justify-between"
-          >
-            <div 
-              className="absolute bottom-0 right-0 w-5 h-5 rounded-tl-[4px] shadow-[-1px_-1px_3px_rgba(0,0,0,0.08)] pointer-events-none"
-              style={{
-                background: 'linear-gradient(135deg, rgba(0,0,0,0.15) 0%, rgba(0,0,0,0.05) 50%, rgba(255,255,255,0.15) 100%)',
-                backgroundColor: '#CDC0FC'
-              }}
-            />
-
-            <div className="flex justify-between items-center z-10 relative mt-2">
-              <span className="font-cursive text-2xl font-bold text-purple select-none">
-                03.
-              </span>
-              <span className="font-mono text-[9px] font-bold uppercase tracking-wider text-purple bg-[#F3EEFF] border border-purple-400/35 px-2.5 py-0.5 rounded-full select-none">
-                SHIPPED
-              </span>
-            </div>
-
-            <div className="flex items-center justify-center my-3 z-10 relative">
-              <svg viewBox="0 0 24 24" className="w-10 h-10 text-purple" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
-                <path d="M15.05 13A5 5 0 0 1 11 9.05" />
-              </svg>
-            </div>
-
-            <div className="z-10 relative">
-              <h3 className="font-display font-bold text-xl text-ink leading-tight mb-2">
-                KarmaCalc
-              </h3>
-              <p className="text-[12px] sm:text-[13px] text-ink/75 leading-relaxed font-body min-h-[54px]">
-                A WhatsApp conversational interface translating daily build-in-public posts into structured Karma points updates.
-              </p>
-            </div>
-
-            <div className="border-t border-hairline/80 pt-4 flex gap-1.5 z-10 relative">
-              <span className="font-mono text-[9px] uppercase font-semibold text-purple bg-[#F3EEFF] border border-purple-400/25 px-2 py-0.5 rounded-full select-none">
-                NODE.JS
-              </span>
-              <span className="font-mono text-[9px] uppercase font-semibold text-purple bg-[#F3EEFF] border border-purple-400/25 px-2 py-0.5 rounded-full select-none">
-                META API
-              </span>
-              <span className="font-mono text-[9px] uppercase font-semibold text-purple bg-[#F3EEFF] border border-purple-400/25 px-2 py-0.5 rounded-full select-none">
-                FIRESTORE
-              </span>
-            </div>
-          </div>
-        </TiltedCard>
-
-        <TiltedCard className="w-[300px] md:w-[325px] h-[390px] bg-transparent border-0 overflow-visible relative pt-4 rotate-[1deg]">
-          <div className="absolute top-0 right-8 w-20 h-6 bg-[#EDDE95]/70 border-l border-r border-dashed border-amber-400/40 rotate-[12deg] shadow-sm z-20" />
-
-          <div 
-            style={{
-              clipPath: 'polygon(0% 0%, 100% 0%, 100% calc(100% - 20px), calc(100% - 20px) 100%, 0% 100%)'
-            }}
-            className="relative w-full h-[calc(100%-16px)] bg-[#E2D7FF] text-ink px-6 py-6 border border-hairline rounded-[2px] shadow-[2px_12px_28px_rgba(0,0,0,0.06)] flex flex-col justify-between"
-          >
-            <div 
-              className="absolute bottom-0 right-0 w-5 h-5 rounded-tl-[4px] shadow-[-1px_-1px_3px_rgba(0,0,0,0.08)] pointer-events-none"
-              style={{
-                background: 'linear-gradient(135deg, rgba(0,0,0,0.15) 0%, rgba(0,0,0,0.05) 50%, rgba(255,255,255,0.15) 100%)',
-                backgroundColor: '#B6A6EB'
-              }}
-            />
-
-            <div className="flex justify-between items-center z-10 relative mt-2">
-              <span className="font-cursive text-2xl font-bold text-purple select-none">
-                04.
-              </span>
-            </div>
-
-            <div className="flex items-center justify-center my-3 z-10 relative">
-              <svg viewBox="0 0 64 64" className="w-24 h-14 text-purple" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M 32 44 C 24 40, 14 40, 10 42 L 10 18 C 14 16, 24 16, 32 20 Z" />
-                <path d="M 32 44 C 40 40, 50 40, 54 42 L 54 18 C 50 16, 40 16, 32 20 Z" />
-                <path d="M 32 20 L 32 44" />
-                <path d="M 14 23 Q 22 21 28 25 M 14 28 Q 22 26 28 30 M 14 33 Q 22 31 28 35" strokeWidth="1" />
-                <path d="M 50 23 Q 42 21 36 25 M 50 28 Q 42 26 36 30 M 50 33 Q 42 31 36 35" strokeWidth="1" />
-              </svg>
-            </div>
-
-            <div className="z-10 relative">
-              <h3 className="font-display font-bold text-xl text-ink leading-tight mb-2">
-                OpenStudy
-              </h3>
-              <p className="text-[12px] sm:text-[13px] text-ink/75 leading-relaxed font-body min-h-[54px] line-clamp-3">
-                A crowdsourced study guide directory built and updated by active peer learning groups, student by student.
-              </p>
-            </div>
-
-            <div className="border-t border-hairline/80 pt-4 flex gap-1.5 z-10 relative">
-              <span className="font-mono text-[9px] uppercase font-semibold text-purple bg-[#F3EEFF] border border-purple-400/25 px-2 py-0.5 rounded-full select-none">
-                ASTRO
-              </span>
-              <span className="font-mono text-[9px] uppercase font-semibold text-purple bg-[#F3EEFF] border border-purple-400/25 px-2 py-0.5 rounded-full select-none">
-                SUPABASE
-              </span>
-            </div>
-          </div>
-        </TiltedCard>
-
-      </div>
-      */}
-
-      {/* Navigation Footer (Commented out for Coming Soon) */}
-      {/* 
-      <div className="flex flex-col items-center gap-4 select-none relative z-10">
-        
-        <div className="flex items-center gap-2">
-          <div className="h-2 w-2 rounded-full bg-purple" />
-          <div className="h-2 w-2 rounded-full bg-purple/30" />
-          <div className="h-2 w-2 rounded-full bg-purple/30" />
-          <div className="h-2 w-2 rounded-full bg-purple/30" />
+      {/* Main content area */}
+      {loading ? (
+        <div className="py-20 flex justify-center items-center">
+          <div className="w-8 h-8 border-3 border-purple border-t-transparent rounded-full animate-spin" />
         </div>
-
-        <div className="flex items-center gap-3 font-cursive text-purple text-[17px] font-medium leading-none">
-          <span>
-            <svg viewBox="0 0 40 10" className="w-8 h-2 fill-none stroke-current" strokeWidth="1.5" strokeLinecap="round">
-              <path d="M 35 5 L 5 5 M 12 1 L 5 5 L 12 9" />
-            </svg>
-          </span>
-          <span>Drag to explore</span>
-          <span>
-            <svg viewBox="0 0 40 10" className="w-8 h-2 fill-none stroke-current" strokeWidth="1.5" strokeLinecap="round">
-              <path d="M 5 5 L 35 5 M 28 1 L 35 5 L 28 9" />
-            </svg>
-          </span>
+      ) : projects.length === 0 ? (
+        /* Empty State / Coming Soon sketch - Text under the image is removed per user request */
+        <div className="relative z-10 w-full max-w-[1100px] mx-auto flex flex-col items-center justify-center select-none pt-0 pb-6 mb-12">
+          <img 
+            src={comingSoonSketch} 
+            alt="Impact Projects Coming Soon" 
+            className="w-full h-auto object-contain max-h-[1100px]" 
+          />
         </div>
-      </div>
-      */}
+      ) : (
+        /* 3-Column Grid for projects (matching Past Events layout) */
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 relative z-10 pt-4">
+          {projects.map((project, idx) => (
+            <ProjectCard
+              key={project.id}
+              project={project}
+              index={idx}
+              getTransition={getTransition}
+              shouldReduceMotion={shouldReduceMotion}
+            />
+          ))}
+        </div>
+      )}
 
     </Section>
+  );
+}
+
+/* ─────────────────────────────────────────────────────────────
+   Project Card (Linear Card Expandable Dialog)
+   Same layout/style as PastEventCard but custom for Projects
+───────────────────────────────────────────────────────────── */
+function ProjectCard({ project, index, getTransition, shouldReduceMotion }) {
+  const ref = useRef(null);
+  const inView = useInView(ref, { once: true, margin: '-10%' });
+
+  // Premium tech stock backgrounds to use as card fallbacks
+  const defaultImages = [
+    'https://images.unsplash.com/photo-1555066931-4365d14bab8c?q=80&w=1200', // code editor
+    'https://images.unsplash.com/photo-1542831371-29b0f74f9713?q=80&w=1200', // matrix style code
+    'https://images.unsplash.com/photo-1517694712202-14dd9538aa97?q=80&w=1200', // coding laptop
+    'https://images.unsplash.com/photo-1498050108023-c5249f4df085?q=80&w=1200', // workspace
+  ];
+  const imgSrc = project.cardImage || project.imageUrl || project.image || defaultImages[index % defaultImages.length];
+
+  return (
+    <motion.div
+      ref={ref}
+      initial={{ opacity: 0, y: shouldReduceMotion ? 0 : 25 }}
+      animate={inView ? { opacity: 1, y: 0 } : { opacity: 0, y: shouldReduceMotion ? 0 : 25 }}
+      transition={getTransition(0.7, index * 0.1)}
+      className="w-full animate-none"
+    >
+      <Dialog transition={{ type: 'spring', bounce: 0.05, duration: 0.5 }}>
+        <DialogTrigger
+          className="relative overflow-hidden rounded-2xl bg-zinc-950 border border-purple/20 aspect-[1.35/1] flex flex-col justify-end p-6 cursor-pointer select-none group transition-all duration-300 w-full hover:border-purple/50 hover:shadow-2xl hover:shadow-purple/20"
+        >
+          {/* Background Image */}
+          <DialogImage
+            src={imgSrc}
+            alt={project.projectName}
+            className="absolute inset-0 w-full h-full object-cover z-0 transition-all duration-500 ease-out scale-100 group-hover:scale-105 brightness-[0.5] group-hover:brightness-[0.35]"
+          />
+
+          {/* Gradient overlay */}
+          <div className="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent z-[1]" />
+
+          {/* Top Badges */}
+          <div className="absolute top-4 left-4 right-4 flex justify-between items-center z-10">
+            <span className="bg-[#2E204E] text-[#C084FC] border border-[#C084FC]/30 text-[9px] font-bold tracking-wider uppercase px-2.5 py-1 rounded-full font-mono shadow-sm">
+              {project.projectStatus || 'VERIFIED'}
+            </span>
+
+            {/* White '+' Plus button */}
+            <div className="w-8 h-8 rounded-full bg-white/20 hover:bg-purple text-white border border-white/30 backdrop-blur-md flex items-center justify-center transition-all duration-300 shadow-md group-hover:scale-110 group-hover:bg-purple group-hover:border-purple-400">
+              <Plus className="w-5 h-5 text-white stroke-[2.5]" />
+            </div>
+          </div>
+
+          {/* Text Content */}
+          <div className="relative z-10 flex flex-col gap-1.5 w-full text-left">
+            <DialogTitle className="font-display font-bold text-lg sm:text-xl text-white leading-tight">
+              {project.projectName}
+            </DialogTitle>
+            <p className="text-[12px] text-white/75 leading-relaxed font-body line-clamp-2">
+              {project.description || 'A student project built in public to make a real campus difference.'}
+            </p>
+
+            {/* Tech Stack / Tags & Open Source Badges */}
+            <div className="flex flex-wrap gap-1.5 mt-2">
+              {project.techStack && project.techStack.slice(0, 3).map((tech) => (
+                <span key={tech} className="font-mono text-[8px] uppercase font-semibold text-purple-300 bg-purple-900/50 border border-purple-500/20 px-2 py-0.5 rounded-full select-none">
+                  {tech}
+                </span>
+              ))}
+              {project.isOpenSource && (
+                <span className="font-mono text-[8px] uppercase font-semibold text-emerald-300 bg-emerald-950/50 border border-emerald-500/20 px-2 py-0.5 rounded-full select-none">
+                  OPEN SOURCE
+                </span>
+              )}
+            </div>
+          </div>
+        </DialogTrigger>
+
+        {/* Modal Dialog Details (Clean White & Purple Theme) */}
+        <DialogContainer>
+          <DialogContent className="relative flex max-h-[85vh] w-[90vw] max-w-[700px] mx-auto flex-col overflow-y-auto no-scrollbar border-none bg-white text-ink shadow-2xl rounded-3xl z-50">
+            <DialogImage
+              src={imgSrc}
+              alt={project.projectName}
+              className="h-64 sm:h-80 w-full object-cover rounded-t-[22px]"
+            />
+            <div className="p-6 sm:p-8 flex flex-col gap-4 text-left">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-purple-100 pb-4">
+                <div className="flex items-center gap-2">
+                  <span className="bg-purple-100 text-purple-700 border border-purple-200 text-[10px] font-bold tracking-wider uppercase px-3 py-1 rounded-full font-mono">
+                    {project.projectStatus || 'VERIFIED PROJECT'}
+                  </span>
+                  {project.isOpenSource && (
+                    <span className="bg-emerald-100 text-emerald-700 border border-emerald-200 text-[10px] font-bold uppercase px-3 py-1 rounded-full font-mono">
+                      OPEN SOURCE
+                    </span>
+                  )}
+                  {project.needContribution === 'yes' && (
+                    <span className="bg-amber-100 text-amber-700 border border-amber-200 text-[10px] font-bold uppercase px-3 py-1 rounded-full font-mono animate-pulse">
+                      CONTRIBUTIONS OPEN
+                    </span>
+                  )}
+                </div>
+                {project.githubLink && (
+                  <a 
+                    href={project.githubLink}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center gap-1.5 text-purple hover:underline font-mono text-xs font-semibold"
+                  >
+                    <span>GitHub Repository</span>
+                    <ExternalLink size={14} className="shrink-0" />
+                  </a>
+                )}
+              </div>
+
+              <DialogTitle className="font-display font-bold text-2xl sm:text-3xl text-ink">
+                {project.projectName}
+              </DialogTitle>
+
+              <DialogDescription>
+                <div className="text-zinc-600 text-sm sm:text-base leading-relaxed font-body whitespace-pre-line mb-6">
+                  {project.description || 'No detailed description available for this project.'}
+                </div>
+
+                {/* Tech Stack tags */}
+                {project.techStack && project.techStack.length > 0 && (
+                  <div className="mb-6">
+                    <h4 className="text-xs font-bold uppercase tracking-wider text-purple font-mono mb-2">Technologies Used</h4>
+                    <div className="flex flex-wrap gap-2">
+                      {project.techStack.map((tech) => (
+                        <span key={tech} className="font-mono text-xs text-purple bg-purple-50 border border-purple-200/60 px-3 py-1 rounded-full select-none">
+                          {tech}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* Author Info & Links */}
+                <div className="flex flex-col gap-3.5 pt-4 border-t border-purple-100 font-mono text-xs">
+                  {project.authorName && (
+                    <div className="flex items-center gap-2 text-zinc-700">
+                      <span className="font-bold text-purple uppercase w-24 shrink-0">Author:</span>
+                      <span className="font-semibold">{project.authorName}</span>
+                    </div>
+                  )}
+                  {project.authorEmail && (
+                    <div className="flex items-center gap-2 text-zinc-700">
+                      <span className="font-bold text-purple uppercase w-24 shrink-0">Email:</span>
+                      <a href={`mailto:${project.authorEmail}`} className="hover:underline text-purple">{project.authorEmail}</a>
+                    </div>
+                  )}
+                  {project.authorPhone && (
+                    <div className="flex items-center gap-2 text-zinc-700">
+                      <span className="font-bold text-purple uppercase w-24 shrink-0">Phone:</span>
+                      <a href={`tel:${project.authorPhone}`} className="hover:underline text-zinc-600 flex items-center gap-1">
+                        <Phone size={12} className="text-purple/75" />
+                        <span>{project.authorPhone}</span>
+                      </a>
+                    </div>
+                  )}
+                  
+                  {/* Author Social Links */}
+                  {(project.authorLinkedin || project.authorPortfolio) && (
+                    <div className="flex items-center gap-3 mt-1 pt-2 border-t border-dashed border-purple-100/60">
+                      {project.authorLinkedin && (
+                        <a 
+                          href={project.authorLinkedin}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="flex items-center gap-1 text-purple hover:underline bg-purple-50 hover:bg-purple-100 border border-purple-200/50 px-2.5 py-1 rounded-full text-[11px] font-semibold"
+                        >
+                          <FaLinkedinIn size={12} className="text-purple" />
+                          <span>LinkedIn</span>
+                        </a>
+                      )}
+                      {project.authorPortfolio && (
+                        <a 
+                          href={project.authorPortfolio}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="flex items-center gap-1 text-purple hover:underline bg-purple-50 hover:bg-purple-100 border border-purple-200/50 px-2.5 py-1 rounded-full text-[11px] font-semibold"
+                        >
+                          <Globe size={12} className="text-purple" />
+                          <span>Portfolio</span>
+                        </a>
+                      )}
+                    </div>
+                  )}
+                </div>
+              </DialogDescription>
+            </div>
+            <DialogClose className="text-zinc-700 hover:text-white bg-white/90 hover:bg-purple border border-purple-200 shadow-md p-2.5 rounded-full transition-all cursor-pointer backdrop-blur-md absolute top-4 right-4 z-30" />
+          </DialogContent>
+        </DialogContainer>
+      </Dialog>
+    </motion.div>
   );
 }

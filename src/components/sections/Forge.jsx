@@ -34,7 +34,12 @@ export default function Forge() {
     projectName: '',
     isOpenSource: 'yes',
     needContribution: 'yes',
-    githubLink: ''
+    githubLink: '',
+    authorName: '',
+    authorEmail: '',
+    authorPhone: '',
+    authorLinkedin: '',
+    authorPortfolio: ''
   });
 
   const getTransition = (duration, delay = 0) => {
@@ -58,7 +63,12 @@ export default function Forge() {
         projectName: '',
         isOpenSource: 'yes',
         needContribution: 'yes',
-        githubLink: ''
+        githubLink: '',
+        authorName: '',
+        authorEmail: '',
+        authorPhone: '',
+        authorLinkedin: '',
+        authorPortfolio: ''
       });
     }, 200);
   };
@@ -80,9 +90,33 @@ export default function Forge() {
 
     const nameClean = formData.projectName.trim();
     const linkClean = formData.githubLink.trim();
+    const authorNameClean = formData.authorName.trim();
+    const authorEmailClean = formData.authorEmail.trim();
+    const authorPhoneClean = formData.authorPhone.trim();
+    const authorLinkedinClean = formData.authorLinkedin.trim();
+    const authorPortfolioClean = formData.authorPortfolio.trim();
 
     if (!nameClean) {
       setSubmitError('Project Name is required.');
+      setIsSubmitting(false);
+      return;
+    }
+
+    if (!authorNameClean) {
+      setSubmitError('Author Name is required.');
+      setIsSubmitting(false);
+      return;
+    }
+
+    if (!authorEmailClean) {
+      setSubmitError('Author Email is required.');
+      setIsSubmitting(false);
+      return;
+    }
+
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(authorEmailClean)) {
+      setSubmitError('Please enter a valid email address.');
       setIsSubmitting(false);
       return;
     }
@@ -99,6 +133,12 @@ export default function Forge() {
         isOpenSource: formData.isOpenSource === 'yes',
         needContribution: formData.needContribution,
         githubLink: linkClean,
+        authorName: authorNameClean,
+        authorEmail: authorEmailClean,
+        authorPhone: authorPhoneClean,
+        authorLinkedin: authorLinkedinClean,
+        authorPortfolio: authorPortfolioClean,
+        status: 'pending',
         createdAt: serverTimestamp()
       });
       setSubmitSuccess(true);
@@ -483,168 +523,297 @@ export default function Forge() {
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 20 }}
               transition={{ type: 'spring', duration: 0.5 }}
-              className="relative w-full max-w-[480px] bg-white text-ink border border-hairline rounded-[16px] p-6 sm:p-8 shadow-[0_20px_50px_rgba(124,58,237,0.12)] z-10 flex flex-col text-left"
+              className="relative w-full max-w-[480px] md:max-w-[850px] bg-white text-ink border border-hairline rounded-[24px] shadow-[0_20px_50px_rgba(124,58,237,0.12)] z-10 flex flex-col md:flex-row text-left overflow-hidden h-auto max-h-[90vh]"
             >
               {/* Close Button */}
               <button
                 onClick={closeModal}
-                className="absolute top-4 right-4 p-2 rounded-full text-ink/40 hover:text-ink hover:bg-off-white transition-all"
+                className="absolute top-4 right-4 p-2 rounded-full text-ink/40 hover:text-ink hover:bg-off-white transition-all z-20 cursor-pointer"
                 aria-label="Close modal"
               >
                 <X size={18} />
               </button>
 
-              {submitSuccess ? (
-                /* Success View */
-                <div className="flex flex-col items-center justify-center py-6 text-center">
-                  <div className="w-16 h-16 bg-[#C6F4E2] text-emerald-600 rounded-full flex items-center justify-center mb-6 shadow-sm select-none">
-                    <CheckCircle2 size={32} />
-                  </div>
-                  <h3 className="font-display font-semibold text-2xl text-ink mb-2">
-                    Application Submitted!
+              {/* Left Side Banner (Desktop Only) */}
+              <div className="hidden md:flex md:w-[320px] bg-gradient-to-br from-[#1E1B4B] via-[#2E1065] to-[#4C1D95] text-white p-8 flex-col justify-between shrink-0 select-none relative">
+                {/* Decorative glow */}
+                <div className="absolute top-0 right-0 w-24 h-24 bg-purple-500/25 rounded-full blur-2xl pointer-events-none" />
+                <div className="absolute bottom-0 left-0 w-32 h-32 bg-indigo-500/20 rounded-full blur-3xl pointer-events-none" />
+
+                <div className="relative z-10">
+                  <span className="font-mono text-[9px] font-bold text-purple-300 uppercase tracking-widest block mb-1">
+                    µLEARN SBC
+                  </span>
+                  <h3 className="font-display font-bold text-3xl leading-tight mt-2 mb-4">
+                    Forge Your <span className="font-cursive text-purple-300 block text-4xl mt-1 select-none">Project</span>
                   </h3>
-                  <p className="text-[14px] text-ink/75 leading-relaxed font-body max-w-[32ch] mb-8">
-                    Thank you for applying. We will review your project details and get back to you soon.
+                  <p className="text-white/70 text-[12px] font-body leading-relaxed mt-4">
+                    Share your open source application or ideas to collaborate with the college community and build real impact.
                   </p>
-                  <button
-                    onClick={closeModal}
-                    className="w-full bg-purple hover:bg-purple-dark text-white font-body text-[13.5px] font-semibold py-3 rounded-full shadow-sm transition-all duration-200 select-none"
-                  >
-                    Done
-                  </button>
                 </div>
-              ) : (
-                /* Form View */
-                <form onSubmit={handleFormSubmit} className="flex flex-col">
-                  {/* Header */}
-                  <div className="mb-6">
-                    <span className="font-mono text-[9px] font-bold text-purple uppercase tracking-wider block mb-1">
-                      FORGE SUBMISSION
-                    </span>
-                    <h3 className="font-display font-semibold text-2xl text-ink">
-                      Apply Your Project
+
+                <div className="relative z-10 flex flex-col gap-5 mt-8 border-t border-white/10 pt-6">
+                  <div className="flex gap-3 items-start text-left">
+                    <Sparkles className="text-purple-300 w-5 h-5 shrink-0 mt-0.5" />
+                    <div>
+                      <h4 className="text-xs font-bold font-display text-white">Get Featured</h4>
+                      <p className="text-[10.5px] text-white/60 font-body leading-tight mt-0.5">Showcase your project on the hub.</p>
+                    </div>
+                  </div>
+                  <div className="flex gap-3 items-start text-left">
+                    <Users className="text-purple-300 w-5 h-5 shrink-0 mt-0.5" />
+                    <div>
+                      <h4 className="text-xs font-bold font-display text-white">Collaborate</h4>
+                      <p className="text-[10.5px] text-white/60 font-body leading-tight mt-0.5">Find contributors and teammates.</p>
+                    </div>
+                  </div>
+                  <div className="flex gap-3 items-start text-left">
+                    <Rocket className="text-purple-300 w-5 h-5 shrink-0 mt-0.5" />
+                    <div>
+                      <h4 className="text-xs font-bold font-display text-white">Drive Impact</h4>
+                      <p className="text-[10.5px] text-white/60 font-body leading-tight mt-0.5">Solve real campus-wide problems.</p>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="relative z-10 text-[9px] font-mono text-purple-300/50 mt-8">
+                  © 2026 µLearn SBC
+                </div>
+              </div>
+
+              {/* Right Side Column (Form content) */}
+              <div className="flex-1 p-6 sm:p-8 overflow-y-auto max-h-[85vh] no-scrollbar">
+                {submitSuccess ? (
+                  /* Success View */
+                  <div className="flex flex-col items-center justify-center py-10 text-center h-full">
+                    <div className="w-16 h-16 bg-[#C6F4E2] text-emerald-600 rounded-full flex items-center justify-center mb-6 shadow-sm select-none">
+                      <CheckCircle2 size={32} />
+                    </div>
+                    <h3 className="font-display font-semibold text-2xl text-ink mb-2">
+                      Application Submitted!
                     </h3>
-                    <p className="text-[13px] text-ink/65 font-body leading-normal mt-1">
-                      Showcase your work or invite members to contribute.
+                    <p className="text-[14px] text-ink/75 leading-relaxed font-body max-w-[32ch] mb-8">
+                      Thank you for applying. We will review your project details and get back to you soon.
                     </p>
+                    <button
+                      onClick={closeModal}
+                      className="w-full bg-purple hover:bg-purple-dark text-white font-body text-[13.5px] font-semibold py-3 rounded-full shadow-sm transition-all duration-200 select-none cursor-pointer"
+                    >
+                      Done
+                    </button>
                   </div>
-
-                  {/* Errors */}
-                  {submitError && (
-                    <div className="mb-5 bg-red-50 border border-red-200/80 rounded-[8px] p-3 text-[12px] text-red-600 font-body select-none">
-                      {submitError}
+                ) : (
+                  /* Form View */
+                  <form onSubmit={handleFormSubmit} className="flex flex-col">
+                    {/* Header */}
+                    <div className="mb-6">
+                      <span className="font-mono text-[9px] font-bold text-purple uppercase tracking-wider block mb-1">
+                        FORGE SUBMISSION
+                      </span>
+                      <h3 className="font-display font-semibold text-2xl text-ink">
+                        Apply Your Project
+                      </h3>
+                      <p className="text-[13px] text-ink/65 font-body leading-normal mt-1">
+                        Showcase your work or invite members to contribute.
+                      </p>
                     </div>
-                  )}
 
-                  {/* Project Name Field */}
-                  <div className="flex flex-col mb-4">
-                    <label className="font-display font-semibold text-[13px] text-ink/80 mb-1.5">
-                      Project Name *
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      placeholder="e.g. KarmaCalc"
-                      value={formData.projectName}
-                      onChange={(e) => setFormData({ ...formData, projectName: e.target.value })}
-                      className="w-full px-4 py-2.5 rounded-[8px] border border-hairline bg-off-white text-ink font-body text-[13.5px] placeholder:text-ink/35 focus:outline-none focus:border-purple focus:ring-1 focus:ring-purple transition-all duration-200"
-                    />
-                  </div>
-
-                  {/* Open Source Selection */}
-                  <div className="flex flex-col mb-4">
-                    <label className="font-display font-semibold text-[13px] text-ink/80 mb-2">
-                      Is it Open Source? *
-                    </label>
-                    <div className="flex gap-4">
-                      <label className="flex items-center gap-2 cursor-pointer font-body text-[13.5px] text-ink/80">
-                        <input
-                          type="radio"
-                          name="isOpenSource"
-                          value="yes"
-                          checked={formData.isOpenSource === 'yes'}
-                          onChange={() => setFormData({ ...formData, isOpenSource: 'yes' })}
-                          className="w-4 h-4 text-purple focus:ring-purple border-gray-300 accent-purple"
-                        />
-                        <span>Yes</span>
-                      </label>
-                      <label className="flex items-center gap-2 cursor-pointer font-body text-[13.5px] text-ink/80">
-                        <input
-                          type="radio"
-                          name="isOpenSource"
-                          value="no"
-                          checked={formData.isOpenSource === 'no'}
-                          onChange={() => setFormData({ ...formData, isOpenSource: 'no' })}
-                          className="w-4 h-4 text-purple focus:ring-purple border-gray-300 accent-purple"
-                        />
-                        <span>No</span>
-                      </label>
-                    </div>
-                  </div>
-
-                  {/* Need Contribution Selection */}
-                  <div className="flex flex-col mb-4">
-                    <label className="font-display font-semibold text-[13px] text-ink/80 mb-2">
-                      Need Contributions? *
-                    </label>
-                    <div className="flex flex-col gap-2.5">
-                      <label className="flex items-center gap-2 cursor-pointer font-body text-[13.5px] text-ink/80">
-                        <input
-                          type="radio"
-                          name="needContribution"
-                          value="yes"
-                          checked={formData.needContribution === 'yes'}
-                          onChange={() => setFormData({ ...formData, needContribution: 'yes' })}
-                          className="w-4 h-4 text-purple focus:ring-purple border-gray-300 accent-purple"
-                        />
-                        <span>Yes, I need contributors</span>
-                      </label>
-                      <label className="flex items-center gap-2 cursor-pointer font-body text-[13.5px] text-ink/80">
-                        <input
-                          type="radio"
-                          name="needContribution"
-                          value="no"
-                          checked={formData.needContribution === 'no'}
-                          onChange={() => setFormData({ ...formData, needContribution: 'no' })}
-                          className="w-4 h-4 text-purple focus:ring-purple border-gray-300 accent-purple"
-                        />
-                        <span>No, just showcase the project</span>
-                      </label>
-                    </div>
-                  </div>
-
-                  {/* GitHub Link Field */}
-                  <div className="flex flex-col mb-6">
-                    <label className="font-display font-semibold text-[13px] text-ink/80 mb-1.5">
-                      Project GitHub Link *
-                    </label>
-                    <input
-                      type="url"
-                      required
-                      placeholder="e.g. https://github.com/username/project"
-                      value={formData.githubLink}
-                      onChange={(e) => setFormData({ ...formData, githubLink: e.target.value })}
-                      className="w-full px-4 py-2.5 rounded-[8px] border border-hairline bg-off-white text-ink font-body text-[13.5px] placeholder:text-ink/35 focus:outline-none focus:border-purple focus:ring-1 focus:ring-purple transition-all duration-200"
-                    />
-                  </div>
-
-                  {/* Submit Button */}
-                  <button
-                    type="submit"
-                    disabled={isSubmitting}
-                    className="w-full bg-purple hover:bg-purple-dark disabled:bg-purple/50 text-white font-body text-[13.5px] font-semibold py-3 rounded-full shadow-sm transition-all duration-200 flex items-center justify-center gap-2 select-none"
-                  >
-                    {isSubmitting ? (
-                      <>
-                        <Loader2 size={16} className="animate-spin" />
-                        <span>Submitting...</span>
-                      </>
-                    ) : (
-                      <span>Submit Project</span>
+                    {/* Errors */}
+                    {submitError && (
+                      <div className="mb-5 bg-red-50 border border-red-200/80 rounded-[8px] p-3 text-[12px] text-red-600 font-body select-none">
+                        {submitError}
+                      </div>
                     )}
-                  </button>
-                </form>
-              )}
+
+                    {/* Project Name Field */}
+                    <div className="flex flex-col mb-4">
+                      <label className="font-display font-semibold text-[13px] text-ink/80 mb-1.5">
+                        Project Name *
+                      </label>
+                      <input
+                        type="text"
+                        required
+                        placeholder="e.g. KarmaCalc"
+                        value={formData.projectName}
+                        onChange={(e) => setFormData({ ...formData, projectName: e.target.value })}
+                        className="w-full px-4 py-2.5 rounded-[8px] border border-hairline bg-off-white text-ink font-body text-[13.5px] placeholder:text-ink/35 focus:outline-none focus:border-purple focus:ring-1 focus:ring-purple transition-all duration-200"
+                      />
+                    </div>
+
+                    {/* Open Source Selection */}
+                    <div className="flex flex-col mb-4">
+                      <label className="font-display font-semibold text-[13px] text-ink/80 mb-2">
+                        Is it Open Source? *
+                      </label>
+                      <div className="flex gap-4">
+                        <label className="flex items-center gap-2 cursor-pointer font-body text-[13.5px] text-ink/80">
+                          <input
+                            type="radio"
+                            name="isOpenSource"
+                            value="yes"
+                            checked={formData.isOpenSource === 'yes'}
+                            onChange={() => setFormData({ ...formData, isOpenSource: 'yes' })}
+                            className="w-4 h-4 text-purple focus:ring-purple border-gray-300 accent-purple"
+                          />
+                          <span>Yes</span>
+                        </label>
+                        <label className="flex items-center gap-2 cursor-pointer font-body text-[13.5px] text-ink/80">
+                          <input
+                            type="radio"
+                            name="isOpenSource"
+                            value="no"
+                            checked={formData.isOpenSource === 'no'}
+                            onChange={() => setFormData({ ...formData, isOpenSource: 'no' })}
+                            className="w-4 h-4 text-purple focus:ring-purple border-gray-300 accent-purple"
+                          />
+                          <span>No</span>
+                        </label>
+                      </div>
+                    </div>
+
+                    {/* Need Contribution Selection */}
+                    <div className="flex flex-col mb-4">
+                      <label className="font-display font-semibold text-[13px] text-ink/80 mb-2">
+                        Need Contributions? *
+                      </label>
+                      <div className="flex flex-col gap-2.5">
+                        <label className="flex items-center gap-2 cursor-pointer font-body text-[13.5px] text-ink/80">
+                          <input
+                            type="radio"
+                            name="needContribution"
+                            value="yes"
+                            checked={formData.needContribution === 'yes'}
+                            onChange={() => setFormData({ ...formData, needContribution: 'yes' })}
+                            className="w-4 h-4 text-purple focus:ring-purple border-gray-300 accent-purple"
+                          />
+                          <span>Yes, I need contributors</span>
+                        </label>
+                        <label className="flex items-center gap-2 cursor-pointer font-body text-[13.5px] text-ink/80">
+                          <input
+                            type="radio"
+                            name="needContribution"
+                            value="no"
+                            checked={formData.needContribution === 'no'}
+                            onChange={() => setFormData({ ...formData, needContribution: 'no' })}
+                            className="w-4 h-4 text-purple focus:ring-purple border-gray-300 accent-purple"
+                          />
+                          <span>No, just showcase the project</span>
+                        </label>
+                      </div>
+                    </div>
+
+                    {/* GitHub Link Field */}
+                    <div className="flex flex-col mb-4">
+                      <label className="font-display font-semibold text-[13px] text-ink/80 mb-1.5">
+                        Project GitHub Link *
+                      </label>
+                      <input
+                        type="url"
+                        required
+                        placeholder="e.g. https://github.com/username/project"
+                        value={formData.githubLink}
+                        onChange={(e) => setFormData({ ...formData, githubLink: e.target.value })}
+                        className="w-full px-4 py-2.5 rounded-[8px] border border-hairline bg-off-white text-ink font-body text-[13.5px] placeholder:text-ink/35 focus:outline-none focus:border-purple focus:ring-1 focus:ring-purple transition-all duration-200"
+                      />
+                    </div>
+
+                    {/* Author Header */}
+                    <div className="border-t border-hairline/60 pt-4 mt-2 mb-4">
+                      <span className="font-mono text-[9px] font-bold text-purple uppercase tracking-wider block mb-1">
+                        AUTHOR DETAILS
+                      </span>
+                    </div>
+
+                    {/* Author Name Field */}
+                    <div className="flex flex-col mb-4">
+                      <label className="font-display font-semibold text-[13px] text-ink/80 mb-1.5">
+                        Author Name *
+                      </label>
+                      <input
+                        type="text"
+                        required
+                        placeholder="e.g. John Doe"
+                        value={formData.authorName}
+                        onChange={(e) => setFormData({ ...formData, authorName: e.target.value })}
+                        className="w-full px-4 py-2.5 rounded-[8px] border border-hairline bg-off-white text-ink font-body text-[13.5px] placeholder:text-ink/35 focus:outline-none focus:border-purple focus:ring-1 focus:ring-purple transition-all duration-200"
+                      />
+                    </div>
+
+                    {/* Author Email Field */}
+                    <div className="flex flex-col mb-4">
+                      <label className="font-display font-semibold text-[13px] text-ink/80 mb-1.5">
+                        Author Email *
+                      </label>
+                      <input
+                        type="email"
+                        required
+                        placeholder="e.g. john.doe@example.com"
+                        value={formData.authorEmail}
+                        onChange={(e) => setFormData({ ...formData, authorEmail: e.target.value })}
+                        className="w-full px-4 py-2.5 rounded-[8px] border border-hairline bg-off-white text-ink font-body text-[13.5px] placeholder:text-ink/35 focus:outline-none focus:border-purple focus:ring-1 focus:ring-purple transition-all duration-200"
+                      />
+                    </div>
+
+                    {/* Phone Number Field */}
+                    <div className="flex flex-col mb-4">
+                      <label className="font-display font-semibold text-[13px] text-ink/80 mb-1.5">
+                        Phone Number
+                      </label>
+                      <input
+                        type="tel"
+                        placeholder="e.g. +91 9876543210"
+                        value={formData.authorPhone}
+                        onChange={(e) => setFormData({ ...formData, authorPhone: e.target.value })}
+                        className="w-full px-4 py-2.5 rounded-[8px] border border-hairline bg-off-white text-ink font-body text-[13.5px] placeholder:text-ink/35 focus:outline-none focus:border-purple focus:ring-1 focus:ring-purple transition-all duration-200"
+                      />
+                    </div>
+
+                    {/* LinkedIn Profile Field */}
+                    <div className="flex flex-col mb-4">
+                      <label className="font-display font-semibold text-[13px] text-ink/80 mb-1.5">
+                        LinkedIn Profile Link
+                      </label>
+                      <input
+                        type="url"
+                        placeholder="e.g. https://linkedin.com/in/username"
+                        value={formData.authorLinkedin}
+                        onChange={(e) => setFormData({ ...formData, authorLinkedin: e.target.value })}
+                        className="w-full px-4 py-2.5 rounded-[8px] border border-hairline bg-off-white text-ink font-body text-[13.5px] placeholder:text-ink/35 focus:outline-none focus:border-purple focus:ring-1 focus:ring-purple transition-all duration-200"
+                      />
+                    </div>
+
+                    {/* Portfolio Field */}
+                    <div className="flex flex-col mb-6">
+                      <label className="font-display font-semibold text-[13px] text-ink/80 mb-1.5">
+                        Portfolio / Website Link
+                      </label>
+                      <input
+                        type="url"
+                        placeholder="e.g. https://myportfolio.dev"
+                        value={formData.authorPortfolio}
+                        onChange={(e) => setFormData({ ...formData, authorPortfolio: e.target.value })}
+                        className="w-full px-4 py-2.5 rounded-[8px] border border-hairline bg-off-white text-ink font-body text-[13.5px] placeholder:text-ink/35 focus:outline-none focus:border-purple focus:ring-1 focus:ring-purple transition-all duration-200"
+                      />
+                    </div>
+
+                    {/* Submit Button */}
+                    <button
+                      type="submit"
+                      disabled={isSubmitting}
+                      className="w-full bg-purple hover:bg-purple-dark disabled:bg-purple/50 text-white font-body text-[13.5px] font-semibold py-3 rounded-full shadow-sm transition-all duration-200 flex items-center justify-center gap-2 select-none cursor-pointer"
+                    >
+                      {isSubmitting ? (
+                        <>
+                          <Loader2 size={16} className="animate-spin" />
+                          <span>Submitting...</span>
+                        </>
+                      ) : (
+                        <span>Submit Project</span>
+                      )}
+                    </button>
+                  </form>
+                )}
+              </div>
             </motion.div>
           </div>
         )}
