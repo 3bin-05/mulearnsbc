@@ -14,9 +14,21 @@ import {
   Loader2,
   AlertCircle,
   CalendarOff,
+  Plus,
 } from 'lucide-react';
 import Section from '../layout/Section';
 import { useEvents } from '../../hooks/useEvents';
+import AnimatedCountdown from '../ui/animated-countdown';
+import {
+  Dialog,
+  DialogTrigger,
+  DialogContainer,
+  DialogContent,
+  DialogImage,
+  DialogTitle,
+  DialogDescription,
+  DialogClose,
+} from '../ui/linear-card';
 
 /* ─────────────────────────────────────────────────────────────
    Helpers
@@ -109,6 +121,103 @@ function EmptyState({ label }) {
 }
 
 /* ─────────────────────────────────────────────────────────────
+   Header Event Timer Widget
+───────────────────────────────────────────────────────────── */
+
+function HeaderEventTimer({ running = [], comingSoon = [] }) {
+  const [nextEvent, setNextEvent] = React.useState(null);
+
+  React.useEffect(() => {
+    const allEvents = [...running, ...comingSoon];
+    const now = Date.now();
+    let closestEvent = null;
+    let minDiff = Infinity;
+
+    for (const ev of allEvents) {
+      if (!ev.startDate) continue;
+
+      let dateStr = ev.startDate;
+      if (/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
+        if (ev.time) {
+          const match = ev.time.match(/(\d{1,2}):(\d{2})\s*(AM|PM)?/i);
+          if (match) {
+            let [_, h, m, ampm] = match;
+            let hour = parseInt(h, 10);
+            if (ampm) {
+              if (ampm.toUpperCase() === 'PM' && hour < 12) hour += 12;
+              if (ampm.toUpperCase() === 'AM' && hour === 12) hour = 0;
+            }
+            dateStr = `${dateStr}T${String(hour).padStart(2, '0')}:${m}:00`;
+          } else {
+            dateStr = `${dateStr}T00:00:00`;
+          }
+        } else {
+          dateStr = `${dateStr}T00:00:00`;
+        }
+      } else if (dateStr.length === 16) {
+        dateStr = dateStr + ':00';
+      }
+
+      const t = new Date(dateStr).getTime();
+      if (!isNaN(t) && t > now) {
+        const diff = t - now;
+        if (diff < minDiff) {
+          minDiff = diff;
+          closestEvent = {
+            ...ev,
+            targetTime: t,
+            isSession: ev.category === 'session' || ev.title?.toLowerCase().includes('session'),
+          };
+        }
+      }
+    }
+
+    setNextEvent(closestEvent);
+  }, [running, comingSoon]);
+
+  // If no upcoming event exists in database, show "NO EVENTS CURRENTLY RUNNING" badge
+  if (!nextEvent) {
+    return (
+      <div className="flex items-center gap-2.5 bg-purple-50/80 border border-purple-200/70 px-4 py-2 rounded-full text-purple-700 font-mono text-xs font-semibold uppercase tracking-wider shadow-sm z-10 my-1">
+        <span className="w-2 h-2 rounded-full bg-purple-400 shrink-0" />
+        <span>NO EVENTS CURRENTLY RUNNING</span>
+      </div>
+    );
+  }
+
+  const badgeLabel = nextEvent.isSession ? 'NEXT SESSION' : 'NEXT EVENT';
+
+  return (
+    <div className="flex flex-col items-start md:items-end gap-2.5 z-10 my-1">
+      {/* Header Pill with live pulse indicator and event title */}
+      <div className="flex items-center gap-2 bg-purple/10 border border-purple/25 px-3.5 py-1.5 rounded-full text-purple font-mono text-[10px] font-bold uppercase tracking-wider shadow-sm">
+        <span className="relative flex h-2 w-2">
+          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-purple opacity-75" />
+          <span className="relative inline-flex rounded-full h-2 w-2 bg-purple" />
+        </span>
+        <span className="text-purple-700 font-bold">{badgeLabel}:</span>
+        <span className="truncate max-w-[180px] sm:max-w-[240px] text-ink font-semibold">{nextEvent.title}</span>
+      </div>
+
+      {/* Animated Countdown Component */}
+      <AnimatedCountdown
+        targetDate={nextEvent.targetTime}
+        variant="modern"
+        animationStyle="roll"
+        size="sm"
+        compact
+        showSeparators={false}
+        completionMessage="⚡ Session Started! Join Now"
+        containerClassName="bg-white border border-purple-200/80 shadow-[0_10px_35px_-5px_rgba(124,58,237,0.12)] p-2 sm:p-2.5 rounded-[22px]"
+        unitClassName="bg-transparent border-none px-3.5 sm:px-5 py-2.5 sm:py-3 min-w-[3.6rem] sm:min-w-[4.5rem]"
+        numberClassName="text-[#7C3AED] font-sans text-2xl sm:text-3xl font-extrabold tracking-tight"
+        labelClassName="text-zinc-500 font-sans text-[10px] sm:text-[11px] uppercase tracking-wider font-bold mt-1.5"
+      />
+    </div>
+  );
+}
+
+/* ─────────────────────────────────────────────────────────────
    Main Events Section
 ───────────────────────────────────────────────────────────── */
 
@@ -139,21 +248,8 @@ export default function Events() {
           </p>
         </div>
 
-        {/* Paper-plane flight path deco */}
-        <div className="relative w-full max-w-[280px] h-[90px] hidden md:block pointer-events-none select-none mb-2 mr-4">
-          <svg viewBox="0 0 280 90" className="w-full h-full text-purple/35 fill-none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
-            <path d="M 10 65 Q 60 45 100 65 T 160 35 Q 185 10 210 35 T 255 25" strokeDasharray="5 5" />
-            <g transform="translate(180, 50)">
-              <path d="M 0 -6 Q 0 0 6 0 Q 0 0 0 6 Q 0 0 -6 0 Q 0 0 0 -6 Z" fill="currentColor" className="text-purple/50" />
-            </g>
-            <g transform="translate(250, 20) rotate(-10)">
-              <svg width="32" height="32" viewBox="0 0 24 24" className="w-8 h-8 text-purple" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-                <line x1="22" y1="2" x2="11" y2="13" />
-                <polygon points="22 2 15 22 11 13 2 9 22 2" />
-              </svg>
-            </g>
-          </svg>
-        </div>
+        {/* Countdown Timer replacing Paper-plane flight path deco */}
+        <HeaderEventTimer running={running} comingSoon={comingSoon} />
       </div>
 
       {error && <ErrorState message={error} />}
@@ -434,7 +530,7 @@ function UpcomingStickyNote({ event, index, getTransition, shouldReduceMotion })
         {/* Header */}
         <div className="flex justify-between items-start mb-4">
           <div className="h-8 w-8 rounded-full border border-ink/15 flex items-center justify-center font-display font-medium text-xs select-none">
-            {event.num}
+            <Plus className="w-5 h-5 text-ink" />
           </div>
           <div className="flex flex-col items-end">
             <span className="font-mono text-[8px] uppercase tracking-wider text-ink/40 block leading-none">STATUS:</span>
@@ -486,14 +582,14 @@ function UpcomingStickyNote({ event, index, getTransition, shouldReduceMotion })
 }
 
 /* ─────────────────────────────────────────────────────────────
-   Past Event Card
+   Past Event Card (Linear Card Expandable Dialog)
 ───────────────────────────────────────────────────────────── */
 
 function PastEventCard({ event, index, getTransition, shouldReduceMotion }) {
   const ref = useRef(null);
   const inView = useInView(ref, { once: true, margin: '-10%' });
-
   const dateLabel = buildDateRange(event);
+  const imgSrc = event.cardImage || event.wideImage || event.imageUrl || event.image || 'https://images.unsplash.com/photo-1540575467063-178a50c2df87?q=80&w=1200';
 
   return (
     <motion.div
@@ -503,84 +599,114 @@ function PastEventCard({ event, index, getTransition, shouldReduceMotion }) {
       transition={getTransition(0.7, index * 0.1)}
       className="w-full animate-none"
     >
-      <motion.div
-        initial="initial"
-        whileHover="hover"
-        variants={{
-          initial: { y: 0, borderColor: 'rgba(233,233,236,0.1)', boxShadow: '0 4px 6px rgba(0,0,0,0.05)' },
-          hover:   { y: -6, borderColor: 'rgba(124,58,237,0.35)', boxShadow: '0 20px 35px rgba(0,0,0,0.15)' },
-        }}
-        transition={{ duration: 0.3, ease: 'easeOut' }}
-        className="relative overflow-hidden rounded-2xl bg-zinc-950 border aspect-[1.35/1] flex flex-col justify-end p-6 cursor-pointer select-none group transition-all duration-300"
-      >
-        {/* Background Image — reads cardImage directly from Firestore */}
-        <img
-          src={event.cardImage || event.wideImage || event.imageUrl || event.image}
-          alt={event.title}
-          referrerPolicy="no-referrer"
-          className="absolute inset-0 w-full h-full object-cover z-0 transition-all duration-500 ease-out scale-100 group-hover:scale-105 brightness-[0.45] group-hover:brightness-[0.25] grayscale-[20%] group-hover:grayscale-0"
-        />
-
-        {/* Gradient overlay */}
-        <div className="absolute inset-0 bg-gradient-to-t from-black via-black/45 to-transparent z-[1]" />
-
-        {/* Top Badges */}
-        <div className="absolute top-4 left-4 right-4 flex justify-between items-center z-10">
-          <div className="w-8 h-8 rounded-full bg-white/10 backdrop-blur-md flex items-center justify-center text-white border border-white/20">
-            {getCategoryIcon(event.category)}
-          </div>
-          <span className="bg-[#2E204E] text-[#C084FC] border border-[#C084FC]/30 text-[9px] font-bold tracking-wider uppercase px-2.5 py-1 rounded-full">
-            COMPLETED
-          </span>
-        </div>
-
-        {/* Text Content */}
-        <motion.div
-          variants={{ initial: { y: 20 }, hover: { y: 0 } }}
-          transition={{ duration: 0.3, ease: 'easeOut' }}
-          className="relative z-10 flex flex-col gap-2 w-full"
+      <Dialog transition={{ type: 'spring', bounce: 0.05, duration: 0.5 }}>
+        <DialogTrigger
+          className="relative overflow-hidden rounded-2xl bg-zinc-950 border border-purple/20 aspect-[1.35/1] flex flex-col justify-end p-6 cursor-pointer select-none group transition-all duration-300 w-full hover:border-purple/50 hover:shadow-2xl hover:shadow-purple/20"
         >
-          <h4 className="font-display font-semibold text-lg text-white leading-tight">{event.title}</h4>
-          <p className="text-[12px] text-white/70 leading-relaxed font-body line-clamp-2">{event.description}</p>
+          {/* Background Image */}
+          <DialogImage
+            src={imgSrc}
+            alt={event.title}
+            className="absolute inset-0 w-full h-full object-cover z-0 transition-all duration-500 ease-out scale-100 group-hover:scale-105 brightness-[0.5] group-hover:brightness-[0.35]"
+          />
 
-          {/* Date / Time / Location */}
-          <div className="flex flex-wrap gap-x-4 gap-y-1.5 mt-1 text-[9px] text-white/55 font-mono">
-            <div className="flex items-center gap-1">
-              <Calendar className="w-3.5 h-3.5 text-purple-300" />
-              <span>{dateLabel}</span>
+          {/* Gradient overlay */}
+          <div className="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent z-[1]" />
+
+          {/* Top Badges */}
+          <div className="absolute top-4 left-4 right-4 flex justify-between items-center z-10">
+            <span className="bg-[#2E204E] text-[#C084FC] border border-[#C084FC]/30 text-[9px] font-bold tracking-wider uppercase px-2.5 py-1 rounded-full font-mono shadow-sm">
+              COMPLETED
+            </span>
+
+            {/* White '+' Plus button replaces <> symbol */}
+            <div className="w-8 h-8 rounded-full bg-white/20 hover:bg-purple text-white border border-white/30 backdrop-blur-md flex items-center justify-center transition-all duration-300 shadow-md group-hover:scale-110 group-hover:bg-purple group-hover:border-purple-400">
+              <Plus className="w-5 h-5 text-white stroke-[2.5]" />
             </div>
-            {(event.time || event.startDate) && (
-              <div className="flex items-center gap-1">
-                <Clock className="w-3.5 h-3.5 text-purple-300" />
-                <span>{event.time || (event.startDate?.includes('T') ? event.startDate.split('T')[1] : '')}</span>
-              </div>
-            )}
-            {(event.venue || event.location || event.mode) && (
-              <div className="flex items-center gap-1">
-                <MapPin className="w-3.5 h-3.5 text-purple-300" />
-                <span>{event.venue || event.location || event.mode}</span>
-              </div>
-            )}
           </div>
 
-          {/* View details button (expands on hover) */}
-          <motion.div
-            variants={{ initial: { opacity: 0, height: 0, marginTop: 0 }, hover: { opacity: 1, height: 'auto', marginTop: 12 } }}
-            transition={{ duration: 0.3 }}
-            className="overflow-hidden"
-          >
-            <a
-              href={event.registrationLink || event.detailsUrl || event.registerUrl || '#'}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="w-full inline-flex items-center justify-center gap-1.5 bg-zinc-800 hover:bg-zinc-700 text-white font-body text-xs font-semibold py-2.5 rounded-lg transition-colors duration-200 border border-zinc-700/50"
-            >
-              <span>View Details</span>
-              <ChevronRight className="w-3.5 h-3.5 text-purple-400" />
-            </a>
-          </motion.div>
-        </motion.div>
-      </motion.div>
+          {/* Text Content */}
+          <div className="relative z-10 flex flex-col gap-1.5 w-full text-left">
+            <DialogTitle className="font-display font-bold text-lg sm:text-xl text-white leading-tight">
+              {event.title}
+            </DialogTitle>
+            <p className="text-[12px] text-white/75 leading-relaxed font-body line-clamp-2">
+              {event.description}
+            </p>
+
+            {/* Date / Time / Location */}
+            <div className="flex flex-wrap gap-x-4 gap-y-1.5 mt-1 text-[10px] text-purple-300/80 font-mono">
+              <div className="flex items-center gap-1.5">
+                <Calendar className="w-3.5 h-3.5 text-purple-400" />
+                <span>{dateLabel}</span>
+              </div>
+              {(event.time || event.startDate) && (
+                <div className="flex items-center gap-1.5">
+                  <Clock className="w-3.5 h-3.5 text-purple-400" />
+                  <span>{event.time || (event.startDate?.includes('T') ? event.startDate.split('T')[1] : '')}</span>
+                </div>
+              )}
+            </div>
+          </div>
+        </DialogTrigger>
+
+        {/* Linear Card Expandable Modal Dialog Container (Clean White & Purple Theme) */}
+        <DialogContainer>
+          <DialogContent className="relative flex max-h-[85vh] w-[90vw] max-w-[700px] mx-auto flex-col overflow-y-auto no-scrollbar border-none bg-white text-ink shadow-2xl rounded-3xl z-50">
+            <DialogImage
+              src={imgSrc}
+              alt={event.title}
+              className="h-64 sm:h-80 w-full object-cover rounded-t-[22px]"
+            />
+            <div className="p-6 sm:p-8 flex flex-col gap-4 text-left">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-purple-100 pb-4">
+                <div className="flex items-center gap-2">
+                  <span className="bg-purple-100 text-purple-700 border border-purple-200 text-[10px] font-bold tracking-wider uppercase px-3 py-1 rounded-full font-mono">
+                    COMPLETED EVENT
+                  </span>
+                  {event.category && (
+                    <span className="bg-purple-50 text-purple-600 border border-purple-200/60 text-[10px] font-bold uppercase px-3 py-1 rounded-full font-mono">
+                      {event.category}
+                    </span>
+                  )}
+                </div>
+                <div className="flex items-center gap-1.5 text-zinc-600 font-mono text-xs font-semibold">
+                  <Calendar className="w-4 h-4 text-purple-600" />
+                  <span>{dateLabel}</span>
+                </div>
+              </div>
+
+              <DialogTitle className="font-display font-bold text-2xl sm:text-3xl text-ink">
+                {event.title}
+              </DialogTitle>
+
+              <DialogDescription>
+                <p className="text-zinc-600 text-sm sm:text-base leading-relaxed font-body">
+                  {event.description || 'No detailed description available for this past event.'}
+                </p>
+
+                {(event.venue || event.location || event.speaker) && (
+                  <div className="flex flex-wrap gap-x-6 gap-y-2 mt-4 pt-4 border-t border-purple-100 font-mono text-xs">
+                    {(event.venue || event.location) && (
+                      <div className="flex items-center gap-2 text-purple font-semibold">
+                        <MapPin className="w-4 h-4 text-purple shrink-0" />
+                        <span>{event.venue || event.location}</span>
+                      </div>
+                    )}
+                    {event.speaker && (
+                      <div className="flex items-center gap-2 text-purple font-semibold">
+                        <Users className="w-4 h-4 text-purple shrink-0" />
+                        <span>Speaker: {event.speaker}</span>
+                      </div>
+                    )}
+                  </div>
+                )}
+              </DialogDescription>
+            </div>
+            <DialogClose className="text-zinc-700 hover:text-white bg-white/90 hover:bg-purple border border-purple-200 shadow-md p-2.5 rounded-full transition-all cursor-pointer backdrop-blur-md absolute top-4 right-4 z-30" />
+          </DialogContent>
+        </DialogContainer>
+      </Dialog>
     </motion.div>
   );
 }
