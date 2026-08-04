@@ -247,6 +247,17 @@ function ProjectCard({ project, index, getTransition, shouldReduceMotion }) {
                     <ExternalLink size={14} className="shrink-0" />
                   </a>
                 )}
+                {project.liveUrl && (
+                  <a 
+                    href={project.liveUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center gap-1.5 text-emerald-600 hover:underline font-mono text-xs font-semibold bg-emerald-50 hover:bg-emerald-100 border border-emerald-200/60 px-2.5 py-1 rounded-full transition-colors"
+                  >
+                    <Globe size={13} className="shrink-0" />
+                    <span>Live Demo</span>
+                  </a>
+                )}
               </div>
 
               <DialogTitle className="font-display font-bold text-2xl sm:text-3xl text-ink">

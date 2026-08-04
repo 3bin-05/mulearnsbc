@@ -52,6 +52,7 @@ export default function Forge() {
     isOpenSource: 'yes',
     needContribution: 'yes',
     githubLink: '',
+    liveUrl: '',
     cardImage: '',
     authorName: '',
     authorEmail: '',
@@ -117,6 +118,7 @@ export default function Forge() {
         isOpenSource: 'yes',
         needContribution: 'yes',
         githubLink: '',
+        liveUrl: '',
         cardImage: '',
         authorName: '',
         authorEmail: '',
@@ -144,6 +146,7 @@ export default function Forge() {
 
     const nameClean = formData.projectName.trim();
     const linkClean = formData.githubLink.trim();
+    const liveUrlClean = formData.liveUrl.trim();
     const cardImageClean = formData.cardImage.trim();
     const authorNameClean = formData.authorName.trim();
     const authorEmailClean = formData.authorEmail.trim();
@@ -188,6 +191,7 @@ export default function Forge() {
         isOpenSource: formData.isOpenSource === 'yes',
         needContribution: formData.needContribution,
         githubLink: linkClean,
+        liveUrl: liveUrlClean || null,
         cardImage: cardImageClean || null,
         authorName: authorNameClean,
         authorEmail: authorEmailClean,
@@ -869,6 +873,21 @@ export default function Forge() {
                       />
                     </div>
 
+                    {/* Live Site URL Field */}
+                    <div className="flex flex-col mb-4">
+                      <label className="font-display font-semibold text-[13px] text-ink/80 mb-1">
+                        Live Site URL
+                        <span className="ml-1.5 font-body font-normal text-[11px] text-ink/40">(optional — only if hosted)</span>
+                      </label>
+                      <input
+                        type="url"
+                        placeholder="e.g. https://myproject.vercel.app"
+                        value={formData.liveUrl}
+                        onChange={(e) => setFormData({ ...formData, liveUrl: e.target.value })}
+                        className="w-full px-4 py-2.5 rounded-[8px] border border-hairline bg-off-white text-ink font-body text-[13.5px] placeholder:text-ink/35 focus:outline-none focus:border-purple focus:ring-1 focus:ring-purple transition-all duration-200"
+                      />
+                    </div>
+
                     {/* Project Image URL Field */}
                     <div className="flex flex-col mb-4">
                       <label className="font-display font-semibold text-[13px] text-ink/80 mb-1">
@@ -1117,17 +1136,30 @@ function ForgeProjectCard({ project, index, getTransition, shouldReduceMotion })
                     </span>
                   )}
                 </div>
-                {project.githubLink && (
-                  <a
-                    href={project.githubLink}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex items-center gap-1.5 text-purple hover:underline font-mono text-xs font-semibold"
-                  >
-                    <span>GitHub Repository</span>
-                    <ExternalLink size={14} className="shrink-0" />
-                  </a>
-                )}
+                <div className="flex items-center gap-3 flex-wrap">
+                  {project.githubLink && (
+                    <a
+                      href={project.githubLink}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex items-center gap-1.5 text-purple hover:underline font-mono text-xs font-semibold"
+                    >
+                      <span>GitHub Repository</span>
+                      <ExternalLink size={14} className="shrink-0" />
+                    </a>
+                  )}
+                  {project.liveUrl && (
+                    <a
+                      href={project.liveUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex items-center gap-1.5 text-emerald-600 hover:underline font-mono text-xs font-semibold bg-emerald-50 hover:bg-emerald-100 border border-emerald-200/60 px-2.5 py-1 rounded-full transition-colors"
+                    >
+                      <Globe size={13} className="shrink-0" />
+                      <span>Live Demo</span>
+                    </a>
+                  )}
+                </div>
               </div>
 
               <DialogTitle className="font-display font-bold text-2xl sm:text-3xl text-ink">
