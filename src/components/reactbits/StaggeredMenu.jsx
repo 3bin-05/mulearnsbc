@@ -454,7 +454,14 @@ export const StaggeredMenu = ({
                     data-index={idx + 1}
                     onClick={(e) => handleItemClick(e, it.link)}
                   >
-                    <span className="sm-panel-itemLabel">{it.label}</span>
+                    <span className="sm-panel-itemLabel flex items-center gap-2">
+                      <span>{it.label}</span>
+                      {it.badge && (
+                        <span className="text-[10px] font-bold text-white bg-purple px-2 py-0.5 rounded-full select-none leading-none scale-90 origin-left">
+                          {it.badge}
+                        </span>
+                      )}
+                    </span>
                   </a>
                 </li>
               ))

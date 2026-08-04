@@ -89,25 +89,12 @@ export default function Hero() {
                 href="https://whatsapp.com/channel/0029VbBv02ECsU9LjmgbJh0Q"
                 target="_blank"
                 rel="noopener noreferrer"
-                initial="initial"
-                whileHover="hover"
-                variants={{
-                  initial: { y: 0 },
-                  hover: { y: -2 }
-                }}
+                whileHover={{ y: -2 }}
                 transition={{ duration: 0.2, ease: "easeOut" }}
                 className="group relative flex-1 inline-flex items-center justify-center gap-2 bg-purple text-white font-body text-[13px] font-semibold px-4 py-3.5 rounded-none overflow-hidden cursor-pointer shadow-sm text-center"
               >
-                {/* Swift background fill from left to right using Framer Motion variants */}
-                <motion.span
-                  variants={{
-                    initial: { scaleX: 0 },
-                    hover: { scaleX: 1 }
-                  }}
-                  style={{ originX: 0 }}
-                  transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
-                  className="absolute inset-0 bg-[#A78BFA]"
-                />
+                {/* Swift background fill from left to right using pure CSS transitions */}
+                <span className="absolute inset-0 bg-[#A78BFA] scale-x-0 group-hover:scale-x-100 origin-left transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]" />
                 
                 {/* Content overlay */}
                 <span className="relative z-10 flex items-center gap-2">
@@ -133,25 +120,12 @@ export default function Hero() {
               href="https://discord.gg/mTuerRmEAr"
               target="_blank"
               rel="noopener noreferrer"
-              initial="initial"
-              whileHover="hover"
-              variants={{
-                initial: { y: 0 },
-                hover: { y: -2 }
-              }}
+              whileHover={{ y: -2 }}
               transition={{ duration: 0.2, ease: "easeOut" }}
               className="group relative w-full inline-flex items-center justify-center gap-2 bg-purple text-white font-body text-[13px] font-semibold px-6 py-3.5 rounded-none overflow-hidden cursor-pointer shadow-sm text-center"
             >
-              {/* Swift background fill from left to right using Framer Motion variants */}
-              <motion.span
-                variants={{
-                  initial: { scaleX: 0 },
-                  hover: { scaleX: 1 }
-                }}
-                style={{ originX: 0 }}
-                transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
-                className="absolute inset-0 bg-[#A78BFA]"
-              />
+              {/* Swift background fill from left to right using pure CSS transitions */}
+              <span className="absolute inset-0 bg-[#A78BFA] scale-x-0 group-hover:scale-x-100 origin-left transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]" />
               
               {/* Content overlay */}
               <span className="relative z-10 flex items-center gap-2">

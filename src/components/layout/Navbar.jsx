@@ -8,6 +8,7 @@ const navLinks = [
   { name: 'About', id: 'about' },
   { name: 'Events', id: 'events' },
   { name: 'Impact', id: 'impact' },
+  { name: 'Forge', id: 'forge' },
   { name: 'Circles', id: 'circles' },
   { name: 'ExeCom', id: 'execom' }
 ];
@@ -21,6 +22,7 @@ export default function Navbar() {
     { label: 'ABOUT', ariaLabel: 'Go to about section', link: '#about' },
     { label: 'EVENTS', ariaLabel: 'Go to events section', link: '#events' },
     { label: 'IMPACT', ariaLabel: 'Go to impact section', link: '#impact' },
+    { label: 'FORGE', ariaLabel: 'Go to forge section', link: '#forge' },
     { label: 'CIRCLES', ariaLabel: 'Go to circles section', link: '#circles' },
     { label: 'EXECOM', ariaLabel: 'Go to execom section', link: '#execom' },
     { label: 'JOIN µLEARN', ariaLabel: 'Join mulearn foundation', link: 'https://mulearn.org' }
@@ -45,25 +47,29 @@ export default function Navbar() {
 
   // Intersection Observer for scroll spy
   useEffect(() => {
-    const observers = navLinks.map((link) => {
-      const el = document.getElementById(link.id);
-      if (!el) return null;
+    let observers = [];
+    const timer = setTimeout(() => {
+      observers = navLinks.map((link) => {
+        const el = document.getElementById(link.id);
+        if (!el) return null;
 
-      const observer = new IntersectionObserver(
-        ([entry]) => {
-          if (entry.isIntersecting) {
-            setActiveSection(link.id);
+        const observer = new IntersectionObserver(
+          ([entry]) => {
+            if (entry.isIntersecting) {
+              setActiveSection(link.id);
+            }
+          },
+          {
+            rootMargin: '-20% 0px -60% 0px' // adjust focus area
           }
-        },
-        {
-          rootMargin: '-20% 0px -60% 0px' // adjust focus area
-        }
-      );
-      observer.observe(el);
-      return { el, observer };
-    });
+        );
+        observer.observe(el);
+        return { el, observer };
+      });
+    }, 100);
 
     return () => {
+      clearTimeout(timer);
       observers.forEach((item) => {
         if (item) {
           item.observer.unobserve(item.el);
@@ -143,7 +149,14 @@ export default function Navbar() {
                       transition={{ type: 'spring', stiffness: 380, damping: 30 }}
                     />
                   )}
-                  {link.name}
+                  <span className="relative flex items-center gap-1">
+                    <span>{link.name}</span>
+                    {link.badge && (
+                      <span className="text-[7.5px] font-bold text-white bg-purple px-1.5 py-0.5 rounded-full select-none leading-none tracking-normal scale-90 origin-left">
+                        {link.badge}
+                      </span>
+                    )}
+                  </span>
                 </a>
               );
             })}

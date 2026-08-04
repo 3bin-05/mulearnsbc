@@ -6,6 +6,7 @@ import Hero from './components/sections/Hero';
 import About from './components/sections/About';
 import Events from './components/sections/Events';
 import Impact from './components/sections/Impact';
+import Forge from './components/sections/Forge';
 import Circles from './components/sections/Circles';
 import Execom from './components/sections/Execom';
 import ExecomProfileComingSoon from './components/sections/ExecomProfileComingSoon';
@@ -45,6 +46,9 @@ function App() {
 
           {/* Impact Section */}
           <Impact />
+
+          {/* Forge Section */}
+          <Forge />
 
           {/* Learning Circles Section */}
           <Circles />
