@@ -1,10 +1,21 @@
-import React, { useRef, useState } from 'react';
+import React, { useRef, useState, useEffect } from 'react';
 import { motion, useInView, useReducedMotion, AnimatePresence } from 'framer-motion';
-import { Sparkles, BookOpen, Globe, Users, Rocket, FileText, Search, Award, Lightbulb, ArrowRight, X, CheckCircle2, Loader2, ShieldCheck } from 'lucide-react';
+import { Sparkles, BookOpen, Globe, Users, Rocket, FileText, Search, Award, Lightbulb, ArrowRight, X, CheckCircle2, Loader2, ShieldCheck, ExternalLink, Plus, Phone } from 'lucide-react';
 import Section from '../layout/Section';
-import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
+import { collection, addDoc, serverTimestamp, query, where, orderBy, onSnapshot } from 'firebase/firestore';
 import { db } from '../../firebase';
 import forgeWebp from '../../assets/forge.webp';
+import { FaLinkedinIn } from 'react-icons/fa';
+import {
+  Dialog,
+  DialogTrigger,
+  DialogContainer,
+  DialogContent,
+  DialogImage,
+  DialogTitle,
+  DialogDescription,
+  DialogClose,
+} from '../ui/linear-card';
 
 /**
  * Forge Section Component.
@@ -18,12 +29,18 @@ export default function Forge() {
   const refHeader = useRef(null);
   const refNotebook = useRef(null);
   const refSteps = useRef(null);
+  const refFeatured = useRef(null);
   const refBanner = useRef(null);
 
   const inViewHeader = useInView(refHeader, { once: true, margin: '-10%' });
   const inViewNotebook = useInView(refNotebook, { once: true, margin: '-5%' });
   const inViewSteps = useInView(refSteps, { once: true, margin: '-10%' });
+  const inViewFeatured = useInView(refFeatured, { once: true, margin: '-10%' });
   const inViewBanner = useInView(refBanner, { once: true, margin: '-10%' });
+
+  // Featured Projects state — approved forge_applications from Firestore
+  const [featuredProjects, setFeaturedProjects] = useState([]);
+  const [projectsLoading, setProjectsLoading] = useState(true);
 
   // Modal & Form States
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -35,12 +52,48 @@ export default function Forge() {
     isOpenSource: 'yes',
     needContribution: 'yes',
     githubLink: '',
+    cardImage: '',
     authorName: '',
     authorEmail: '',
     authorPhone: '',
     authorLinkedin: '',
     authorPortfolio: ''
   });
+
+  useEffect(() => {
+    // Simple query — only filter by status to avoid composite index requirements.
+    // Documents without a displayOrder field would cause index errors, so we sort client-side.
+    const q = query(
+      collection(db, 'forge_applications'),
+      where('status', '==', 'approved')
+    );
+    const unsub = onSnapshot(
+      q,
+      (snap) => {
+        const docs = snap.docs.map((d) => ({
+          id: d.id,
+          ...d.data(),
+          createdAt: d.data().createdAt?.toDate?.() || d.data().createdAt,
+        }));
+        // Sort client-side: displayOrder asc (missing treated as 9999), then createdAt desc
+        docs.sort((a, b) => {
+          const oA = a.displayOrder ?? 9999;
+          const oB = b.displayOrder ?? 9999;
+          if (oA !== oB) return oA - oB;
+          const tA = a.createdAt instanceof Date ? a.createdAt.getTime() : 0;
+          const tB = b.createdAt instanceof Date ? b.createdAt.getTime() : 0;
+          return tB - tA;
+        });
+        setFeaturedProjects(docs);
+        setProjectsLoading(false);
+      },
+      (err) => {
+        console.error('[Forge Featured] Fetch error:', err);
+        setProjectsLoading(false);
+      }
+    );
+    return () => unsub();
+  }, []);
 
   const getTransition = (duration, delay = 0) => {
     if (shouldReduceMotion) {
@@ -64,6 +117,7 @@ export default function Forge() {
         isOpenSource: 'yes',
         needContribution: 'yes',
         githubLink: '',
+        cardImage: '',
         authorName: '',
         authorEmail: '',
         authorPhone: '',
@@ -90,6 +144,7 @@ export default function Forge() {
 
     const nameClean = formData.projectName.trim();
     const linkClean = formData.githubLink.trim();
+    const cardImageClean = formData.cardImage.trim();
     const authorNameClean = formData.authorName.trim();
     const authorEmailClean = formData.authorEmail.trim();
     const authorPhoneClean = formData.authorPhone.trim();
@@ -133,6 +188,7 @@ export default function Forge() {
         isOpenSource: formData.isOpenSource === 'yes',
         needContribution: formData.needContribution,
         githubLink: linkClean,
+        cardImage: cardImageClean || null,
         authorName: authorNameClean,
         authorEmail: authorEmailClean,
         authorPhone: authorPhoneClean,
@@ -454,6 +510,102 @@ export default function Forge() {
         </div>
       </div>
 
+      {/* ─── Featured Projects Section (always visible) ──────────────────────── */}
+      <div ref={refFeatured} className="w-full mb-24">
+        {/* Section Header */}
+        <motion.div
+          initial={{ opacity: 0, y: getInitialY(20) }}
+          animate={inViewFeatured ? { opacity: 1, y: 0 } : { opacity: 0, y: getInitialY(20) }}
+          transition={getTransition(0.6)}
+          className="flex flex-col md:flex-row md:items-end justify-between mb-10 gap-4"
+        >
+          <div>
+            <div className="flex items-center gap-2 mb-3">
+              <span className="text-purple text-[10px] select-none">✦</span>
+              <span className="font-mono text-[10.5px] font-bold text-purple uppercase tracking-[0.25em]">
+                FORGE PROJECTS
+              </span>
+              <span className="text-purple text-[10px] select-none">✦</span>
+            </div>
+            <h3 className="font-display font-semibold text-[32px] sm:text-[40px] tracking-tight text-ink leading-tight">
+              Featured{' '}
+              <span className="font-cursive text-purple text-[38px] sm:text-[48px] inline-block rotate-[-2deg] ml-1 select-none">
+                Projects
+              </span>
+            </h3>
+            <p className="text-[13.5px] sm:text-[14px] text-ink/65 leading-relaxed font-body max-w-[46ch] mt-3">
+              Student-built, community-approved. Click any card to explore.
+            </p>
+          </div>
+
+          {/* Click to expand hint — only when there are projects */}
+          {!projectsLoading && featuredProjects.length > 0 && (
+            <div className="flex items-center gap-2 select-none self-start md:self-end shrink-0">
+              <span className="font-cursive text-purple text-[17px] font-medium leading-none rotate-[-4deg] mr-1 block">
+                Click to expand
+              </span>
+              <div className="text-purple w-16 h-6">
+                <svg viewBox="0 0 100 30" className="w-full h-full fill-none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
+                  <path d="M 5 20 Q 40 10 70 15 T 90 10" />
+                  <path d="M 82 5 L 90 10 L 84 18" />
+                </svg>
+              </div>
+            </div>
+          )}
+        </motion.div>
+
+        {/* Content: loading → coming soon → grid */}
+        {projectsLoading ? (
+          /* Loading spinner */
+          <div className="py-16 flex justify-center items-center">
+            <div className="w-8 h-8 border-[3px] border-purple border-t-transparent rounded-full animate-spin" />
+          </div>
+        ) : featuredProjects.length === 0 ? (
+          /* Coming Soon state */
+          <motion.div
+            initial={{ opacity: 0, y: getInitialY(16) }}
+            animate={inViewFeatured ? { opacity: 1, y: 0 } : { opacity: 0, y: getInitialY(16) }}
+            transition={getTransition(0.6, 0.1)}
+            className="w-full border border-dashed border-purple/25 rounded-2xl bg-purple-tint/10 py-16 px-8 flex flex-col items-center justify-center gap-5 select-none text-center"
+          >
+            {/* Animated sparkle icon */}
+            <div className="w-16 h-16 rounded-full bg-purple/10 flex items-center justify-center">
+              <Sparkles className="w-7 h-7 text-purple animate-pulse" />
+            </div>
+            <div>
+              <p className="font-mono text-[10px] font-bold text-purple uppercase tracking-[0.25em] mb-2">COMING SOON</p>
+              <h4 className="font-display font-semibold text-[22px] text-ink leading-tight">
+                The first projects are on their{' '}
+                <span className="font-cursive text-purple text-[26px] inline-block rotate-[-2deg] ml-0.5">way!</span>
+              </h4>
+              <p className="text-[13px] text-ink/55 font-body leading-relaxed mt-2 max-w-[38ch] mx-auto">
+                No projects currently. Be the first to apply and get your work showcased to the entire community.
+              </p>
+            </div>
+            <button
+              onClick={() => setIsModalOpen(true)}
+              className="mt-2 inline-flex items-center gap-2 bg-purple text-white font-body text-[13px] font-semibold px-5 py-2.5 rounded-full shadow-sm hover:bg-[#A78BFA] transition-colors duration-200 cursor-pointer select-none"
+            >
+              <Sparkles size={14} />
+              <span>Apply Your Project</span>
+            </button>
+          </motion.div>
+        ) : (
+          /* Projects Grid */
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            {featuredProjects.map((project, idx) => (
+              <ForgeProjectCard
+                key={project.id}
+                project={project}
+                index={idx}
+                getTransition={getTransition}
+                shouldReduceMotion={shouldReduceMotion}
+              />
+            ))}
+          </div>
+        )}
+      </div>
+
       {/* Idea Call-out Banner at bottom */}
       <div ref={refBanner} className="w-full max-w-[1100px] mx-auto select-none mb-4">
         <motion.div
@@ -717,6 +869,43 @@ export default function Forge() {
                       />
                     </div>
 
+                    {/* Project Image URL Field */}
+                    <div className="flex flex-col mb-4">
+                      <label className="font-display font-semibold text-[13px] text-ink/80 mb-1">
+                        Project Image URL
+                      </label>
+                      <p className="text-[11px] text-ink/45 font-body mb-1.5">
+                        Upload your image to{' '}
+                        <a
+                          href="https://imgbb.com"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-purple underline underline-offset-2 hover:text-purple/80"
+                        >
+                          imgbb.com
+                        </a>{' '}
+                        and paste the direct image link here.
+                      </p>
+                      <input
+                        type="url"
+                        placeholder="e.g. https://i.ibb.co/xxxx/image.png"
+                        value={formData.cardImage}
+                        onChange={(e) => setFormData({ ...formData, cardImage: e.target.value })}
+                        className="w-full px-4 py-2.5 rounded-[8px] border border-hairline bg-off-white text-ink font-body text-[13.5px] placeholder:text-ink/35 focus:outline-none focus:border-purple focus:ring-1 focus:ring-purple transition-all duration-200"
+                      />
+                      {/* Tiny live preview */}
+                      {formData.cardImage.trim() && (
+                        <div className="mt-2 rounded-[8px] overflow-hidden border border-purple/20 h-24 bg-zinc-100">
+                          <img
+                            src={formData.cardImage.trim()}
+                            alt="Preview"
+                            className="w-full h-full object-cover"
+                            onError={(e) => { e.currentTarget.style.display = 'none'; }}
+                          />
+                        </div>
+                      )}
+                    </div>
+
                     {/* Author Header */}
                     <div className="border-t border-hairline/60 pt-4 mt-2 mb-4">
                       <span className="font-mono text-[9px] font-bold text-purple uppercase tracking-wider block mb-1">
@@ -819,5 +1008,214 @@ export default function Forge() {
         )}
       </AnimatePresence>
     </Section>
+  );
+}
+
+/* ─────────────────────────────────────────────────────────────
+   Forge Featured Project Card (expandable dialog)
+   Same visual style as the Impact section ProjectCard.
+───────────────────────────────────────────────────────────── */
+function ForgeProjectCard({ project, index, getTransition, shouldReduceMotion }) {
+  const ref = useRef(null);
+  const inView = useInView(ref, { once: true, margin: '-10%' });
+
+  const defaultImages = [
+    'https://images.unsplash.com/photo-1555066931-4365d14bab8c?q=80&w=1200',
+    'https://images.unsplash.com/photo-1542831371-29b0f74f9713?q=80&w=1200',
+    'https://images.unsplash.com/photo-1517694712202-14dd9538aa97?q=80&w=1200',
+    'https://images.unsplash.com/photo-1498050108023-c5249f4df085?q=80&w=1200',
+  ];
+  const imgSrc =
+    project.cardImage ||
+    project.imageUrl ||
+    project.image ||
+    defaultImages[index % defaultImages.length];
+
+  return (
+    <motion.div
+      ref={ref}
+      initial={{ opacity: 0, y: shouldReduceMotion ? 0 : 25 }}
+      animate={inView ? { opacity: 1, y: 0 } : { opacity: 0, y: shouldReduceMotion ? 0 : 25 }}
+      transition={getTransition(0.7, index * 0.1)}
+      className="w-full animate-none"
+    >
+      <Dialog transition={{ type: 'spring', bounce: 0.05, duration: 0.5 }}>
+        <DialogTrigger
+          className="relative overflow-hidden rounded-2xl bg-zinc-950 border border-purple/20 aspect-[1.35/1] flex flex-col justify-end p-6 cursor-pointer select-none group transition-all duration-300 w-full hover:border-purple/50 hover:shadow-2xl hover:shadow-purple/20"
+        >
+          {/* Background Image */}
+          <DialogImage
+            src={imgSrc}
+            alt={project.projectName}
+            className="absolute inset-0 w-full h-full object-cover z-0 transition-all duration-500 ease-out scale-100 group-hover:scale-105 brightness-[0.5] group-hover:brightness-[0.35]"
+          />
+
+          {/* Gradient overlay */}
+          <div className="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent z-[1]" />
+
+          {/* Top Badges */}
+          <div className="absolute top-4 left-4 right-4 flex justify-between items-center z-10">
+            <span className="bg-[#2E204E] text-[#C084FC] border border-[#C084FC]/30 text-[9px] font-bold tracking-wider uppercase px-2.5 py-1 rounded-full font-mono shadow-sm">
+              {project.projectStatus || 'FEATURED'}
+            </span>
+            <div className="w-8 h-8 rounded-full bg-white/20 hover:bg-purple text-white border border-white/30 backdrop-blur-md flex items-center justify-center transition-all duration-300 shadow-md group-hover:scale-110 group-hover:bg-purple group-hover:border-purple-400">
+              <Plus className="w-5 h-5 text-white stroke-[2.5]" />
+            </div>
+          </div>
+
+          {/* Text Content */}
+          <div className="relative z-10 flex flex-col gap-1.5 w-full text-left">
+            <DialogTitle className="font-display font-bold text-lg sm:text-xl text-white leading-tight">
+              {project.projectName}
+            </DialogTitle>
+            <p className="text-[12px] text-white/75 leading-relaxed font-body line-clamp-2">
+              {project.description || 'A student project built to make a real campus difference.'}
+            </p>
+
+            {/* Tech Stack Tags & Badges */}
+            <div className="flex flex-wrap gap-1.5 mt-2">
+              {project.techStack &&
+                project.techStack.slice(0, 3).map((tech) => (
+                  <span
+                    key={tech}
+                    className="font-mono text-[8px] uppercase font-semibold text-purple-300 bg-purple-900/50 border border-purple-500/20 px-2 py-0.5 rounded-full select-none"
+                  >
+                    {tech}
+                  </span>
+                ))}
+              {project.isOpenSource && (
+                <span className="font-mono text-[8px] uppercase font-semibold text-emerald-300 bg-emerald-950/50 border border-emerald-500/20 px-2 py-0.5 rounded-full select-none">
+                  OPEN SOURCE
+                </span>
+              )}
+            </div>
+          </div>
+        </DialogTrigger>
+
+        {/* Modal Dialog */}
+        <DialogContainer>
+          <DialogContent className="relative flex max-h-[85vh] w-[90vw] max-w-[700px] mx-auto flex-col overflow-y-auto no-scrollbar border-none bg-white text-ink shadow-2xl rounded-3xl z-50">
+            <DialogImage
+              src={imgSrc}
+              alt={project.projectName}
+              className="h-64 sm:h-80 w-full object-cover rounded-t-[22px]"
+            />
+            <div className="p-6 sm:p-8 flex flex-col gap-4 text-left">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-purple-100 pb-4">
+                <div className="flex items-center gap-2">
+                  <span className="bg-purple-100 text-purple-700 border border-purple-200 text-[10px] font-bold tracking-wider uppercase px-3 py-1 rounded-full font-mono">
+                    {project.projectStatus || 'FEATURED PROJECT'}
+                  </span>
+                  {project.isOpenSource && (
+                    <span className="bg-emerald-100 text-emerald-700 border border-emerald-200 text-[10px] font-bold uppercase px-3 py-1 rounded-full font-mono">
+                      OPEN SOURCE
+                    </span>
+                  )}
+                  {project.needContribution === 'yes' && (
+                    <span className="bg-amber-100 text-amber-700 border border-amber-200 text-[10px] font-bold uppercase px-3 py-1 rounded-full font-mono animate-pulse">
+                      CONTRIBUTIONS OPEN
+                    </span>
+                  )}
+                </div>
+                {project.githubLink && (
+                  <a
+                    href={project.githubLink}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center gap-1.5 text-purple hover:underline font-mono text-xs font-semibold"
+                  >
+                    <span>GitHub Repository</span>
+                    <ExternalLink size={14} className="shrink-0" />
+                  </a>
+                )}
+              </div>
+
+              <DialogTitle className="font-display font-bold text-2xl sm:text-3xl text-ink">
+                {project.projectName}
+              </DialogTitle>
+
+              <DialogDescription>
+                <div className="text-zinc-600 text-sm sm:text-base leading-relaxed font-body whitespace-pre-line mb-6">
+                  {project.description || 'No detailed description available for this project.'}
+                </div>
+
+                {/* Tech Stack */}
+                {project.techStack && project.techStack.length > 0 && (
+                  <div className="mb-6">
+                    <h4 className="text-xs font-bold uppercase tracking-wider text-purple font-mono mb-2">Technologies Used</h4>
+                    <div className="flex flex-wrap gap-2">
+                      {project.techStack.map((tech) => (
+                        <span
+                          key={tech}
+                          className="font-mono text-xs text-purple bg-purple-50 border border-purple-200/60 px-3 py-1 rounded-full select-none"
+                        >
+                          {tech}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* Author Info */}
+                <div className="flex flex-col gap-3.5 pt-4 border-t border-purple-100 font-mono text-xs">
+                  {project.authorName && (
+                    <div className="flex items-center gap-2 text-zinc-700">
+                      <span className="font-bold text-purple uppercase w-24 shrink-0">Author:</span>
+                      <span className="font-semibold">{project.authorName}</span>
+                    </div>
+                  )}
+                  {project.authorEmail && (
+                    <div className="flex items-center gap-2 text-zinc-700">
+                      <span className="font-bold text-purple uppercase w-24 shrink-0">Email:</span>
+                      <a href={`mailto:${project.authorEmail}`} className="hover:underline text-purple">
+                        {project.authorEmail}
+                      </a>
+                    </div>
+                  )}
+                  {project.authorPhone && (
+                    <div className="flex items-center gap-2 text-zinc-700">
+                      <span className="font-bold text-purple uppercase w-24 shrink-0">Phone:</span>
+                      <a href={`tel:${project.authorPhone}`} className="hover:underline text-zinc-600 flex items-center gap-1">
+                        <Phone size={12} className="text-purple/75" />
+                        <span>{project.authorPhone}</span>
+                      </a>
+                    </div>
+                  )}
+
+                  {/* Social Links */}
+                  {(project.authorLinkedin || project.authorPortfolio) && (
+                    <div className="flex items-center gap-3 mt-1 pt-2 border-t border-dashed border-purple-100/60">
+                      {project.authorLinkedin && (
+                        <a
+                          href={project.authorLinkedin}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="flex items-center gap-1 text-purple hover:underline bg-purple-50 hover:bg-purple-100 border border-purple-200/50 px-2.5 py-1 rounded-full text-[11px] font-semibold"
+                        >
+                          <FaLinkedinIn size={12} className="text-purple" />
+                          <span>LinkedIn</span>
+                        </a>
+                      )}
+                      {project.authorPortfolio && (
+                        <a
+                          href={project.authorPortfolio}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="flex items-center gap-1 text-purple hover:underline bg-purple-50 hover:bg-purple-100 border border-purple-200/50 px-2.5 py-1 rounded-full text-[11px] font-semibold"
+                        >
+                          <Globe size={12} className="text-purple" />
+                          <span>Portfolio</span>
+                        </a>
+                      )}
+                    </div>
+                  )}
+                </div>
+              </DialogDescription>
+            </div>
+            <DialogClose className="text-zinc-700 hover:text-white bg-white/90 hover:bg-purple border border-purple-200 shadow-md p-2.5 rounded-full transition-all cursor-pointer backdrop-blur-md absolute top-4 right-4 z-30" />
+          </DialogContent>
+        </DialogContainer>
+      </Dialog>
+    </motion.div>
   );
 }
