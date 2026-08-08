@@ -10,7 +10,8 @@ const navLinks = [
   { name: 'Impact', id: 'impact' },
   { name: 'Forge', id: 'forge' },
   { name: 'Circles', id: 'circles' },
-  { name: 'ExeCom', id: 'execom' }
+  { name: 'ExeCom', id: 'execom' },
+  { name: 'Open Mic', id: 'openmic' }
 ];
 
 export default function Navbar() {
@@ -25,6 +26,7 @@ export default function Navbar() {
     { label: 'FORGE', ariaLabel: 'Go to forge section', link: '#forge' },
     { label: 'CIRCLES', ariaLabel: 'Go to circles section', link: '#circles' },
     { label: 'EXECOM', ariaLabel: 'Go to execom section', link: '#execom' },
+    { label: 'OPEN MIC', ariaLabel: 'Go to open mic section', link: '#openmic' },
     { label: 'JOIN µLEARN', ariaLabel: 'Join mulearn foundation', link: 'https://mulearn.org' }
   ];
 

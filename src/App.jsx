@@ -9,6 +9,7 @@ import Impact from './components/sections/Impact';
 import Forge from './components/sections/Forge';
 import Circles from './components/sections/Circles';
 import Execom from './components/sections/Execom';
+import OpenMic from './components/sections/OpenMic';
 import { GlassmorphismPortfolioBlock } from './components/ui/glassmorphism-portfolio-block-shadcnui';
 import ExecomTeamPage from './components/sections/ExecomTeamPage';
 import NotFound from './components/sections/NotFound';
@@ -63,6 +64,9 @@ function App() {
 
           {/* Execom Section */}
           <Execom />
+
+          {/* Open Mic Section */}
+          <OpenMic />
         </main>
 
         {/* Footer Section */}

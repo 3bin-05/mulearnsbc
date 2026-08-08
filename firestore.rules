@@ -72,6 +72,14 @@ service cloud.firestore {
       allow update, delete: if isAdmin();
     }
 
+    // ─── Open Mic Submissions collection ───────────────────────────────────────
+    // - Anyone can submit (create) a session proposal.
+    // - Only admins can read, update, or delete proposals.
+    match /openmic_submissions/{submissionId} {
+      allow create: if true;
+      allow read, update, delete: if isAdmin();
+    }
+
     // ─── Helper: check caller is an admin ────────────────────────────────────
     function isAdmin() {
       return request.auth != null
