@@ -40,7 +40,7 @@ function App() {
         <Footer />
       </div>
     );
-  } else if (path === '') {
+  } else if (path === '' || path === 'index.html') {
     content = (
       <div className="min-h-screen bg-white font-body text-ink selection:bg-purple selection:text-white">
         <Navbar />
