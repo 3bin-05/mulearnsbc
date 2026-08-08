@@ -252,10 +252,10 @@ export default function Events() {
           </span>
           <div className="w-8 h-[2px] bg-purple mt-2 mb-6" />
           <h2 className="font-display font-semibold text-[38px] sm:text-[48px] tracking-tight text-ink mb-4 leading-tight">
-            Events &amp; <span className="font-cursive text-purple text-[46px] sm:text-[56px] leading-none inline-block rotate-[-2deg] ml-1">Hackathons</span>
+            Events<span className="font-cursive text-purple text-[46px] sm:text-[56px] leading-none inline-block rotate-[-2deg] ml-1"> Corner</span>
           </h2>
           <p className="max-w-[46ch] text-[14px] sm:text-[15px] text-ink/65 leading-relaxed font-body">
-            We believe in proof-of-work. Here is what we are preparing for the upcoming semester chapter calendar.
+            Your gateway to the most exciting experiences SBC has to offer. From insightful workshops to adrenaline-pumping hackathons, this is where the action happens
           </p>
         </div>
 

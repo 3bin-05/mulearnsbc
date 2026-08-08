@@ -1,6 +1,6 @@
 import React, { useRef, useState, useEffect } from 'react';
 import { motion, useInView, useReducedMotion, AnimatePresence } from 'framer-motion';
-import { Sparkles, BookOpen, Globe, Users, Rocket, FileText, Search, Award, Lightbulb, ArrowRight, X, CheckCircle2, Loader2, ShieldCheck, ExternalLink, Plus, Phone } from 'lucide-react';
+import { Sparkles, BookOpen, Globe, Users, Rocket, Lightbulb, ArrowRight, X, CheckCircle2, Loader2, ExternalLink, Plus, Phone } from 'lucide-react';
 import Section from '../layout/Section';
 import { collection, addDoc, serverTimestamp, query, where, orderBy, onSnapshot } from 'firebase/firestore';
 import { db } from '../../firebase';
@@ -26,15 +26,11 @@ import {
 export default function Forge() {
   const shouldReduceMotion = useReducedMotion();
 
-  const refHeader = useRef(null);
-  const refNotebook = useRef(null);
-  const refSteps = useRef(null);
+  const refIntro = useRef(null);
   const refFeatured = useRef(null);
   const refBanner = useRef(null);
 
-  const inViewHeader = useInView(refHeader, { once: true, margin: '-10%' });
-  const inViewNotebook = useInView(refNotebook, { once: true, margin: '-5%' });
-  const inViewSteps = useInView(refSteps, { once: true, margin: '-10%' });
+  const inViewIntro = useInView(refIntro, { once: true, margin: '-10%' });
   const inViewFeatured = useInView(refFeatured, { once: true, margin: '-10%' });
   const inViewBanner = useInView(refBanner, { once: true, margin: '-10%' });
 
@@ -216,52 +212,38 @@ export default function Forge() {
       <div className="absolute top-12 left-1/4 w-72 h-72 bg-purple/5 rounded-full blur-3xl pointer-events-none -z-10" />
       <div className="absolute bottom-12 right-1/4 w-96 h-96 bg-purple/5 rounded-full blur-3xl pointer-events-none -z-10" />
 
-      {/* Main Section Content Grid */}
+      {/* ─── Forge with SBC Intro Block ──────────────────────── */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center mb-24">
-        
-        {/* Left Column: Typography, CTAs, and Stats */}
-        <div ref={refHeader} className="lg:col-span-6 flex flex-col items-start text-left">
-          {/* Top Tagline */}
-          <motion.div
-            initial={{ opacity: 0, y: getInitialY(15) }}
-            animate={inViewHeader ? { opacity: 1, y: 0 } : { opacity: 0, y: getInitialY(15) }}
-            transition={getTransition(0.6)}
-            className="flex flex-col mb-4"
-          >
-            <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-purple">
-              FORGE WITH SBC
+        {/* Left Column: Typography, Description, and CTA */}
+        <motion.div
+          ref={refIntro}
+          initial={{ opacity: 0, y: getInitialY(20) }}
+          animate={inViewIntro ? { opacity: 1, y: 0 } : { opacity: 0, y: getInitialY(20) }}
+          transition={getTransition(0.7)}
+          className="lg:col-span-7 flex flex-col items-start text-left"
+        >
+          <div className="flex items-center gap-2 mb-3">
+            <span className="text-purple text-[10px] select-none">✦</span>
+            <span className="font-mono text-[10.5px] font-bold text-purple uppercase tracking-[0.25em]">
+              PERSONAL PROJECTS
             </span>
-            <div className="w-8 h-[2px] bg-purple mt-2 mb-4" />
-          </motion.div>
-
-          {/* Heading */}
-          <motion.h2
-            initial={{ opacity: 0, y: getInitialY(20) }}
-            animate={inViewHeader ? { opacity: 1, y: 0 } : { opacity: 0, y: getInitialY(20) }}
-            transition={getTransition(0.7, 0.1)}
-            className="font-display font-semibold text-[38px] sm:text-[48px] leading-[1.12] tracking-tight text-ink mb-6"
-          >
-            Build in public. <br />
-            Get featured. <span className="font-cursive text-purple text-[46px] sm:text-[56px] leading-none inline-block rotate-[-2deg] ml-1 select-none">Make impact.</span>
-          </motion.h2>
-
-          {/* Description */}
-          <motion.p
-            initial={{ opacity: 0, y: getInitialY(20) }}
-            animate={inViewHeader ? { opacity: 1, y: 0 } : { opacity: 0, y: getInitialY(20) }}
-            transition={getTransition(0.7, 0.2)}
-            className="max-w-[48ch] text-[14px] sm:text-[15px] text-ink/75 leading-relaxed font-body mb-8"
-          >
-            Forge is where student projects meet the world. Apply to feature your open source project on the µLearn SBC platform and invite the community to contribute, collaborate, and grow with you.
-          </motion.p>
-
-          {/* CTA Buttons */}
-          <motion.div
-            initial={{ opacity: 0, y: getInitialY(20) }}
-            animate={inViewHeader ? { opacity: 1, y: 0 } : { opacity: 0, y: getInitialY(20) }}
-            transition={getTransition(0.7, 0.3)}
-            className="flex flex-col sm:flex-row gap-4 w-full sm:w-auto mb-12"
-          >
+            <span className="text-purple text-[10px] select-none">✦</span>
+          </div>
+          <h2 className="font-display font-semibold text-[38px] sm:text-[48px] leading-[1.12] tracking-tight text-ink mb-6">
+            Forge with{' '}
+            <span className="font-cursive text-purple text-[46px] sm:text-[56px] leading-none inline-block rotate-[-2deg] ml-1 select-none">
+              SBC
+            </span>
+          </h2>
+          <div className="space-y-4 text-[14.5px] sm:text-[15.5px] text-ink/75 leading-relaxed font-body mb-8">
+            <p>
+              Forge SBCE is the innovation hub of Sree Buddha College of Engineering. It serves as a launchpad for student-led initiatives, turning academic knowledge into real-world applications.
+            </p>
+            <p>
+              By showcasing open source projects, we encourage collaborative learning, community contribution, and peer mentorship, bridging the gap between college projects and industry-ready software engineering.
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-4 items-center">
             <motion.button
               onClick={() => setIsModalOpen(true)}
               whileHover={{ y: -2 }}
@@ -275,72 +257,23 @@ export default function Forge() {
               </span>
             </motion.button>
             <a
-              href="#impact"
-              className="inline-flex items-center justify-center gap-2 bg-white hover:bg-off-white text-ink border border-hairline font-body text-[13.5px] font-semibold px-6 py-3 rounded-full transition-all duration-200 cursor-pointer"
+              href="#forge-projects"
+              className="inline-flex items-center justify-center gap-2 bg-white hover:bg-off-white text-ink border border-hairline font-body text-[13.5px] font-semibold px-6 py-3 rounded-full transition-all duration-200 cursor-pointer shadow-sm"
             >
               <BookOpen size={16} className="text-purple" />
-              <span>Explore Featured Projects</span>
+              <span>Explore Forge Projects</span>
             </a>
-          </motion.div>
+          </div>
+        </motion.div>
 
-          {/* Feature Points Row */}
-          <motion.div
-            initial={{ opacity: 0, y: getInitialY(20) }}
-            animate={inViewHeader ? { opacity: 1, y: 0 } : { opacity: 0, y: getInitialY(20) }}
-            transition={getTransition(0.7, 0.4)}
-            className="grid grid-cols-1 sm:grid-cols-3 gap-6 pt-6 border-t border-hairline w-full"
-          >
-            <div className="flex items-start gap-3">
-              <div className="w-10 h-10 rounded-lg bg-purple/10 flex items-center justify-center shrink-0">
-                <Globe size={18} className="text-purple" />
-              </div>
-              <div>
-                <h4 className="font-display font-semibold text-[14px] text-ink mb-1">Gain Visibility</h4>
-                <p className="text-[12px] text-ink/65 font-body leading-relaxed">Get your project featured</p>
-              </div>
-            </div>
-
-            <div className="flex items-start gap-3">
-              <div className="w-10 h-10 rounded-lg bg-purple/10 flex items-center justify-center shrink-0">
-                <Users size={18} className="text-purple" />
-              </div>
-              <div>
-                <h4 className="font-display font-semibold text-[14px] text-ink mb-1">Get Contributions</h4>
-                <p className="text-[12px] text-ink/65 font-body leading-relaxed">Collaborate for contributions</p>
-              </div>
-            </div>
-
-            <div className="flex items-start gap-3">
-              <div className="w-10 h-10 rounded-lg bg-purple/10 flex items-center justify-center shrink-0">
-                <Rocket size={18} className="text-purple" />
-              </div>
-              <div>
-                <h4 className="font-display font-semibold text-[14px] text-ink mb-1">Make Impact</h4>
-                <p className="text-[12px] text-ink/65 font-body leading-relaxed">Solve real problems together</p>
-              </div>
-            </div>
-          </motion.div>
-        </div>
-
-        {/* Right Column: Forge Illustration Image */}
-        <div ref={refNotebook} className="lg:col-span-6 flex justify-center items-center relative">
+        {/* Right Column: Image with background blend */}
+        <div className="lg:col-span-5 flex justify-center items-center relative">
           <motion.div
             initial={{ opacity: 0, scale: 0.95 }}
-            animate={inViewNotebook ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0.95 }}
-            whileHover={{ 
-              scale: 1.04, 
-              y: -8, 
-              rotate: 1.5,
-              transition: { type: 'spring', stiffness: 300, damping: 20 }
-            }}
-            transition={getTransition(0.8, 0.25)}
-            className="relative w-full max-w-[500px] lg:max-w-[550px] select-none cursor-default pr-6 pb-6"
+            animate={inViewIntro ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0.95 }}
+            transition={getTransition(0.8, 0.2)}
+            className="relative w-full max-w-[420px] select-none cursor-default"
           >
-            {/* Dotted loops background decoration */}
-            <svg className="absolute inset-0 w-full h-full text-purple/20 -z-10 pointer-events-none scale-105" viewBox="0 0 400 500" fill="none" stroke="currentColor" strokeWidth="1.5" strokeDasharray="4 6">
-              <path d="M 40 420 C -20 320, 20 180, 160 120 C 300 60, 420 150, 360 280 C 320 380, 200 460, 80 440" />
-            </svg>
-
             {/* Sparkles Floating around */}
             <div className="absolute top-8 right-6 text-purple/80">
               <Sparkles size={20} className="animate-pulse" />
@@ -352,199 +285,50 @@ export default function Forge() {
             <img 
               src={forgeWebp} 
               alt="Forge Illustration" 
-              className="w-full h-auto object-contain drop-shadow-[0_16px_36px_rgba(124,58,237,0.08)] filter saturate-[1.05]"
+              className="w-full h-auto object-contain filter saturate-[1.05] mix-blend-multiply"
             />
           </motion.div>
         </div>
       </div>
 
-      {/* "How Forge Works" section */}
-      <div ref={refSteps} className="w-full flex flex-col items-center justify-center mb-24 text-center relative z-10 select-none">
-        {/* Sub-Header */}
-        <motion.div
-          initial={{ opacity: 0, y: getInitialY(20) }}
-          animate={inViewSteps ? { opacity: 1, y: 0 } : { opacity: 0, y: getInitialY(20) }}
-          transition={getTransition(0.6)}
-          className="relative inline-block mb-16 select-none"
-        >
-          {/* Sparkles on left and right */}
-          <div className="flex items-center justify-center gap-2 mb-3">
-            <span className="text-purple text-[10px] select-none">✦</span>
-            <span className="font-mono text-[10.5px] font-bold text-purple uppercase tracking-[0.25em]">
-              THE FORGE PROCESS
-            </span>
-            <span className="text-purple text-[10px] select-none">✦</span>
-          </div>
-
-          <h3 className="font-display font-semibold text-[32px] sm:text-[40px] tracking-tight text-ink leading-tight">
-            How Forge <span className="font-cursive text-purple text-[38px] sm:text-[48px] inline-block rotate-[-2deg] ml-1 select-none">Works</span>
-          </h3>
-          
-          {/* Hand-drawn underline under Works */}
-          <div className="relative w-48 h-2 mx-auto pointer-events-none mt-1">
-            <svg className="w-full h-full text-purple/60" viewBox="0 0 200 8" preserveAspectRatio="none" fill="none" stroke="currentColor" strokeWidth="2">
-              <path d="M 2 4 Q 50 2, 100 5 T 198 3" />
-            </svg>
-          </div>
-
-          {/* Subtitle */}
-          <p className="text-[13.5px] sm:text-[14px] text-ink/65 leading-relaxed font-body max-w-[46ch] mx-auto mt-6">
-            We keep it simple, transparent, and community-driven.<br />
-            From idea to impact — here's your journey.
-          </p>
-        </motion.div>
-
-        {/* Steps Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 w-full max-w-[1100px] items-stretch relative">
-          {[
-            {
-              num: '01',
-              title: 'Apply',
-              desc: 'Submit your project details and repository through our simple application form.',
-              pillText: 'Easy application in minutes',
-              pillIcon: <FileText size={13} className="shrink-0" />,
-              illustration: (
-                <svg viewBox="0 0 64 64" className="w-14 h-14 text-purple" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M18 12h28a3 3 0 0 1 3 3v36a3 3 0 0 1-3 3H18a3 3 0 0 1-3-3V15a3 3 0 0 1 3-3z" />
-                  <path d="M26 12v-2a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v2" fill="currentColor" fillOpacity="0.1" />
-                  <rect x="22" y="22" width="5" height="5" rx="1" strokeWidth="1.5" />
-                  <line x1="32" y1="24.5" x2="42" y2="24.5" />
-                  <rect x="22" y="31" width="5" height="5" rx="1" strokeWidth="1.5" />
-                  <line x1="32" y1="33.5" x2="42" y2="33.5" />
-                  <rect x="22" y="40" width="5" height="5" rx="1" strokeWidth="1.5" />
-                  <line x1="32" y1="42.5" x2="38" y2="42.5" />
-                  <path d="M40 48l12-12-3-3-12 12v3h3z" fill="currentColor" fillOpacity="0.15" />
-                </svg>
-              )
-            },
-            {
-              num: '02',
-              title: 'Review',
-              desc: 'Our team reviews your project for quality, originality, and open source standards.',
-              pillText: 'Quality & open source standards',
-              pillIcon: <ShieldCheck size={13} className="shrink-0" />,
-              illustration: (
-                <svg viewBox="0 0 64 64" className="w-14 h-14 text-purple" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-                  <circle cx="28" cy="28" r="14" strokeWidth="1.75" />
-                  <path d="M20 20a10 10 0 0 1 13 0" strokeWidth="1" />
-                  <path d="M38 38l12 12" strokeWidth="2.5" />
-                  <line x1="36" y1="40" x2="40" y2="36" strokeWidth="2" />
-                </svg>
-              )
-            },
-            {
-              num: '03',
-              title: 'Get Featured',
-              desc: 'Once selected, your project goes live on the µLearn SBC site for everyone to discover.',
-              pillText: 'Gain visibility & recognition',
-              pillIcon: <Globe size={13} className="shrink-0" />,
-              illustration: (
-                <svg viewBox="0 0 64 64" className="w-14 h-14 text-purple" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M24 38l-4 18 12-5 12 5-4-18" fill="currentColor" fillOpacity="0.1" />
-                  <circle cx="32" cy="26" r="16" strokeWidth="1.5" />
-                  <circle cx="32" cy="26" r="12" strokeWidth="1" strokeDasharray="3 2" />
-                  <polygon points="32 17 35.5 24 43 24 37.5 28.5 39.5 35.5 32 31.5 24.5 35.5 26.5 28.5 21 24 28.5 24" strokeWidth="1" fill="currentColor" fillOpacity="0.2" />
-                </svg>
-              )
-            },
-            {
-              num: '04',
-              title: 'Grow Together',
-              desc: 'Receive contributions, feedback, and collaborate with amazing developers.',
-              pillText: 'Grow, collaborate, make impact',
-              pillIcon: <Rocket size={13} className="shrink-0" />,
-              illustration: (
-                <svg viewBox="0 0 64 64" className="w-14 h-14 text-purple" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-                  <circle cx="32" cy="22" r="7" strokeWidth="1.75" />
-                  <path d="M20 44c0-7 5.5-11 12-11s12 4 12 11" strokeWidth="1.75" />
-                  <circle cx="19" cy="28" r="5" />
-                  <path d="M10 48c0-5 4-8 9-8a12 12 0 0 1 5 1" />
-                  <circle cx="45" cy="28" r="5" />
-                  <path d="M40 41c2-.6 4-1 5-1 5 0 9 3 9 8" />
-                </svg>
-              )
-            }
-          ].map((step, idx) => (
-            <div key={idx} className="relative flex flex-col items-center">
-
-              <motion.div
-                initial={{ opacity: 0, y: getInitialY(20) }}
-                animate={inViewSteps ? { opacity: 1, y: 0 } : { opacity: 0, y: getInitialY(20) }}
-                transition={getTransition(0.6, 0.15 + idx * 0.1)}
-                whileHover={{ y: -4, shadow: '0 8px 30px rgba(124,58,237,0.05)' }}
-                className="relative flex flex-col items-center text-center bg-white border border-hairline/80 rounded-[16px] p-6 pt-10 h-full w-full shadow-[0_2px_12px_rgba(0,0,0,0.015)] transition-all duration-200 select-none overflow-hidden"
-              >
-                {/* Background Sparkle Decoration */}
-                <div className="absolute top-4 right-4 text-purple/15 pointer-events-none">
-                  <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
-                    <path d="M12 3v18M3 12h18" />
-                  </svg>
-                </div>
-
-                {/* Step Number Badge */}
-                <div className="absolute top-4 left-4 w-7 h-7 rounded-full bg-purple flex items-center justify-center text-white font-display font-bold text-[12px] select-none shadow-sm">
-                  {step.num}
-                </div>
-
-                {/* Watercolor-like Illustration Circle */}
-                <div className="w-28 h-28 rounded-full bg-gradient-to-tr from-purple/[0.04] to-purple/[0.08] flex items-center justify-center mb-6 relative select-none">
-                  {step.illustration}
-                </div>
-
-                {/* Step Title */}
-                <h4 className="font-display font-semibold text-[17px] text-ink mb-3.5">
-                  {step.title}
-                </h4>
-
-                {/* Step Description */}
-                <p className="text-[12.5px] text-ink/65 leading-relaxed font-body mb-6 px-1">
-                  {step.desc}
-                </p>
-
-                {/* Pill Badge at bottom */}
-                <div className="w-full bg-purple-tint/50 border border-purple/[0.04] px-3.5 py-2 rounded-[8px] flex items-center justify-center gap-2 select-none mt-auto">
-                  <span className="text-purple shrink-0">{step.pillIcon}</span>
-                  <span className="text-purple font-body font-semibold text-[11.5px] leading-none tracking-tight">
-                    {step.pillText}
-                  </span>
-                </div>
-              </motion.div>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* ─── Featured Projects Section (always visible) ──────────────────────── */}
-      <div ref={refFeatured} className="w-full mb-24">
+      {/* ─── Featured Projects Section ──────────────────────── */}
+      <div ref={refFeatured} id="forge-projects" className="w-full mb-24 scroll-mt-24">
         {/* Section Header */}
         <motion.div
           initial={{ opacity: 0, y: getInitialY(20) }}
           animate={inViewFeatured ? { opacity: 1, y: 0 } : { opacity: 0, y: getInitialY(20) }}
           transition={getTransition(0.6)}
-          className="flex flex-col md:flex-row md:items-end justify-between mb-10 gap-4"
+          className="flex flex-col items-center justify-center text-center mb-16 gap-4"
         >
-          <div>
-            <div className="flex items-center gap-2 mb-3">
-              <span className="text-purple text-[10px] select-none">✦</span>
-              <span className="font-mono text-[10.5px] font-bold text-purple uppercase tracking-[0.25em]">
-                FORGE PROJECTS
-              </span>
-              <span className="text-purple text-[10px] select-none">✦</span>
-            </div>
-            <h3 className="font-display font-semibold text-[32px] sm:text-[40px] tracking-tight text-ink leading-tight">
-              Featured{' '}
-              <span className="font-cursive text-purple text-[38px] sm:text-[48px] inline-block rotate-[-2deg] ml-1 select-none">
-                Projects
-              </span>
-            </h3>
-            <p className="text-[13.5px] sm:text-[14px] text-ink/65 leading-relaxed font-body max-w-[46ch] mt-3">
-              Student-built, community-approved. Click any card to explore.
-            </p>
+          <div className="flex items-center justify-center gap-2 mb-1">
+            <span className="text-purple text-[10px] select-none">✦</span>
+            <span className="font-mono text-[10.5px] font-bold text-purple uppercase tracking-[0.25em]">
+              FORGE PROJECTS
+            </span>
+            <span className="text-purple text-[10px] select-none">✦</span>
           </div>
+
+          <h3 className="font-display font-semibold text-[32px] sm:text-[40px] tracking-tight text-ink leading-tight relative inline-block">
+            Forge{' '}
+            <span className="font-cursive text-purple text-[38px] sm:text-[48px] inline-block rotate-[-2deg] ml-1 select-none">
+              Projects
+            </span>
+          </h3>
+          
+          {/* Hand-drawn underline under Projects */}
+          <div className="relative w-48 h-2 mx-auto pointer-events-none -mt-1 mb-2">
+            <svg className="w-full h-full text-purple/60" viewBox="0 0 200 8" preserveAspectRatio="none" fill="none" stroke="currentColor" strokeWidth="2">
+              <path d="M 2 4 Q 50 2, 100 5 T 198 3" />
+            </svg>
+          </div>
+
+          <p className="text-[13.5px] sm:text-[14px] text-ink/65 leading-relaxed font-body max-w-[46ch] mx-auto">
+            Student-built, community-approved. Click any card to explore.
+          </p>
 
           {/* Click to expand hint — only when there are projects */}
           {!projectsLoading && featuredProjects.length > 0 && (
-            <div className="flex items-center gap-2 select-none self-start md:self-end shrink-0">
+            <div className="flex items-center gap-2 select-none justify-center mt-2">
               <span className="font-cursive text-purple text-[17px] font-medium leading-none rotate-[-4deg] mr-1 block">
                 Click to expand
               </span>
