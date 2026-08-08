@@ -9,7 +9,7 @@ import Impact from './components/sections/Impact';
 import Forge from './components/sections/Forge';
 import Circles from './components/sections/Circles';
 import Execom from './components/sections/Execom';
-import ExecomProfileComingSoon from './components/sections/ExecomProfileComingSoon';
+import { GlassmorphismPortfolioBlock } from './components/ui/glassmorphism-portfolio-block-shadcnui';
 import ExecomTeamPage from './components/sections/ExecomTeamPage';
 import NotFound from './components/sections/NotFound';
 
@@ -30,7 +30,15 @@ function App() {
   if (path === 'execom') {
     content = <ExecomTeamPage />;
   } else if (EXECOM_PROFILES.includes(path)) {
-    content = <ExecomProfileComingSoon username={path} />;
+    content = (
+      <div className="min-h-screen bg-[#faf9f5] text-[#3d3929] font-body flex flex-col justify-between selection:bg-purple selection:text-white pt-24 overflow-x-hidden">
+        <Navbar />
+        <main className="flex-1">
+          <GlassmorphismPortfolioBlock username={path} />
+        </main>
+        <Footer />
+      </div>
+    );
   } else if (path === '') {
     content = (
       <div className="min-h-screen bg-white font-body text-ink selection:bg-purple selection:text-white">

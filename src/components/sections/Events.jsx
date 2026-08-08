@@ -29,6 +29,7 @@ import {
   DialogDescription,
   DialogClose,
 } from '../ui/linear-card';
+import comingSoonPoster from '../../assets/coming_soon_poster.png';
 
 /* ─────────────────────────────────────────────────────────────
    Helpers
@@ -225,6 +226,16 @@ export default function Events() {
   const shouldReduceMotion = useReducedMotion();
   const { running, comingSoon, past, loading, error } = useEvents();
 
+  // Local state to toggle showing all events for each section
+  const [showAllRunning, setShowAllRunning] = React.useState(false);
+  const [showAllComing, setShowAllComing] = React.useState(false);
+  const [showAllPast, setShowAllPast] = React.useState(false);
+
+  // Sliced arrays showing only first 3 unless expanded
+  const visibleRunning = showAllRunning ? running : running.slice(0, 3);
+  const visibleComing = showAllComing ? comingSoon : comingSoon.slice(0, 3);
+  const visiblePast = showAllPast ? past : past.slice(0, 3);
+
   const getTransition = (duration, delay = 0) => {
     if (shouldReduceMotion) return { duration: 0, delay: 0 };
     return { duration, delay, ease: [0.16, 1, 0.3, 1] };
@@ -268,10 +279,15 @@ export default function Events() {
               RUNNING EVENTS
             </h3>
           </div>
-          <a href="#events" className="font-mono text-[10px] sm:text-xs font-semibold text-purple/80 hover:text-purple transition-colors flex items-center gap-1 group">
-            <span>View all running events</span>
-            <ChevronRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
-          </a>
+          {running.length > 3 && (
+            <button
+              onClick={() => setShowAllRunning(!showAllRunning)}
+              className="font-mono text-[10px] sm:text-xs font-semibold text-purple/80 hover:text-purple transition-colors flex items-center gap-1 group cursor-pointer"
+            >
+              <span>{showAllRunning ? 'Show less' : 'View all running events'}</span>
+              <ChevronRight className={`w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform ${showAllRunning ? 'rotate-90' : ''}`} />
+            </button>
+          )}
         </div>
 
         {loading ? (
@@ -282,7 +298,7 @@ export default function Events() {
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {running.map((event, index) => (
+            {visibleRunning.map((event, index) => (
               <RunningEventCard
                 key={event.id}
                 event={event}
@@ -306,10 +322,15 @@ export default function Events() {
               COMING SOON
             </h3>
           </div>
-          <a href="#events" className="font-mono text-[10px] sm:text-xs font-semibold text-purple/80 hover:text-purple transition-colors flex items-center gap-1 group">
-            <span>View all upcoming events</span>
-            <ChevronRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
-          </a>
+          {comingSoon.length > 3 && (
+            <button
+              onClick={() => setShowAllComing(!showAllComing)}
+              className="font-mono text-[10px] sm:text-xs font-semibold text-purple/80 hover:text-purple transition-colors flex items-center gap-1 group cursor-pointer"
+            >
+              <span>{showAllComing ? 'Show less' : 'View all upcoming events'}</span>
+              <ChevronRight className={`w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform ${showAllComing ? 'rotate-90' : ''}`} />
+            </button>
+          )}
         </div>
 
         {loading ? (
@@ -319,9 +340,9 @@ export default function Events() {
             <EmptyState label="No upcoming events scheduled yet" />
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-12 md:gap-8 items-start">
-            {comingSoon.map((event, index) => (
-              <UpcomingStickyNote
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            {visibleComing.map((event, index) => (
+              <UpcomingEventCard
                 key={event.id}
                 event={event}
                 index={index}
@@ -344,10 +365,15 @@ export default function Events() {
               PAST EVENTS
             </h3>
           </div>
-          <a href="#events" className="font-mono text-[10px] sm:text-xs font-semibold text-purple/80 hover:text-purple transition-colors flex items-center gap-1 group">
-            <span>View all past events</span>
-            <ChevronRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
-          </a>
+          {past.length > 3 && (
+            <button
+              onClick={() => setShowAllPast(!showAllPast)}
+              className="font-mono text-[10px] sm:text-xs font-semibold text-purple/80 hover:text-purple transition-colors flex items-center gap-1 group cursor-pointer"
+            >
+              <span>{showAllPast ? 'Show less' : 'View all past events'}</span>
+              <ChevronRight className={`w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform ${showAllPast ? 'rotate-90' : ''}`} />
+            </button>
+          )}
         </div>
 
         {loading ? (
@@ -358,7 +384,7 @@ export default function Events() {
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {past.map((event, index) => (
+            {visiblePast.map((event, index) => (
               <PastEventCard
                 key={event.id}
                 event={event}
@@ -489,94 +515,103 @@ function RunningEventCard({ event, index, getTransition, shouldReduceMotion }) {
    Coming-Soon Sticky Note
 ───────────────────────────────────────────────────────────── */
 
-function UpcomingStickyNote({ event, index, getTransition, shouldReduceMotion }) {
-  const refSticky = useRef(null);
-  const inViewSticky = useInView(refSticky, { once: true });
+function UpcomingEventCard({ event, index, getTransition, shouldReduceMotion }) {
+  const ref = useRef(null);
+  const inView = useInView(ref, { once: true, margin: '-10%' });
+
+  const dateLabel = buildDateRange(event);
+  const imgSrc = event.cardImage || event.wideImage || event.imageUrl || event.image || comingSoonPoster;
 
   return (
     <motion.div
-      ref={refSticky}
-      animate={inViewSticky
-        ? { opacity: 1, rotate: event.cardRotate ?? 0, scale: 1 }
-        : { opacity: 0, rotate: event.cardRotate ?? 0, scale: 1 }
-      }
-      whileHover={{ rotate: 0, scale: 1.04, y: -4, boxShadow: '0 20px 30px rgba(0,0,0,0.08)' }}
-      transition={{ duration: 0.3, ease: 'easeOut' }}
-      className="relative group min-h-[330px] select-none pt-4 cursor-default"
+      ref={ref}
+      initial={{ opacity: 0, y: shouldReduceMotion ? 0 : 25 }}
+      animate={inView ? { opacity: 1, y: 0 } : { opacity: 0, y: shouldReduceMotion ? 0 : 25 }}
+      transition={getTransition(0.7, index * 0.1)}
+      className="w-full animate-none"
     >
-      {/* Tape */}
-      <div
-        style={{ backgroundColor: event.tapeColor, transform: `rotate(${event.tapeRotate ?? 0}deg)` }}
-        className="absolute top-0 left-[calc(50%-45px)] w-[90px] h-6 border-l border-r border-dashed border-black/10 shadow-sm z-20 opacity-90"
-      />
-
-      {/* Card body */}
-      <div
-        style={{
-          clipPath: 'polygon(0% 0%, 100% 0%, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0% 100%)',
-          backgroundColor: event.color,
+      <motion.div
+        initial="initial"
+        whileHover="hover"
+        variants={{
+          initial: { y: 0, borderColor: 'rgba(233,233,236,0.1)', boxShadow: '0 4px 6px rgba(0,0,0,0.05)' },
+          hover:   { y: -6, borderColor: 'rgba(124,58,237,0.45)', boxShadow: '0 20px 35px rgba(124,58,237,0.12)' },
         }}
-        className="relative text-ink p-6 md:p-8 h-full min-h-[310px] flex flex-col justify-between rounded-[2px] shadow-[2px_12px_24px_rgba(0,0,0,0.05)] border border-black/5"
+        transition={{ duration: 0.3, ease: 'easeOut' }}
+        className="relative overflow-hidden rounded-2xl bg-zinc-950 border aspect-[1.35/1] flex flex-col justify-end p-6 cursor-pointer select-none group transition-all duration-300"
       >
-        {/* Curled fold corner */}
-        <div
-          className="absolute bottom-0 right-0 w-4 h-4 rounded-tl-[4px] shadow-[-1px_-1px_3px_rgba(0,0,0,0.08)] pointer-events-none"
-          style={{
-            background: 'linear-gradient(135deg, rgba(0,0,0,0.15) 0%, rgba(0,0,0,0.05) 50%, rgba(255,255,255,0.15) 100%)',
-            backgroundColor: event.accentColor,
-          }}
+        {/* Background Image — uses DB image if finalized, otherwise the default coming soon poster */}
+        <img
+          src={imgSrc}
+          alt={event.title}
+          referrerPolicy="no-referrer"
+          className="absolute inset-0 w-full h-full object-cover z-0 transition-all duration-500 ease-out scale-100 group-hover:scale-105 brightness-[0.55] group-hover:brightness-[0.35]"
         />
 
-        {/* Header */}
-        <div className="flex justify-between items-start mb-4">
-          <div className="h-8 w-8 rounded-full border border-ink/15 flex items-center justify-center font-display font-medium text-xs select-none">
-            <Plus className="w-5 h-5 text-ink" />
-          </div>
-          <div className="flex flex-col items-end">
-            <span className="font-mono text-[8px] uppercase tracking-wider text-ink/40 block leading-none">STATUS:</span>
-            <span className="font-mono text-[9px] font-bold uppercase tracking-wider text-ink/75 block leading-none mt-1 border-b border-ink/30 pb-0.5 font-cursive">
-              COMING SOON
-            </span>
-          </div>
-        </div>
+        {/* Gradient overlay */}
+        <div className="absolute inset-0 bg-gradient-to-t from-black via-black/45 to-transparent z-[1]" />
 
-        {/* Body */}
-        <div className="my-auto flex flex-col items-start w-full">
-          <div className="mb-3 text-ink/70 group-hover:scale-105 transition-transform duration-300">
-            {getCategoryIcon(event.category || 'code')}
+        {/* Top Badges */}
+        <div className="absolute top-4 left-4 right-4 flex justify-between items-center z-10">
+          <div className="w-8 h-8 rounded-full bg-white/10 backdrop-blur-md flex items-center justify-center text-white border border-white/20">
+            {getCategoryIcon(event.category)}
           </div>
-          <h4 className="font-display text-xl sm:text-2xl font-bold text-ink mb-2 leading-tight">{event.title}</h4>
-          <p className="font-body text-[13px] sm:text-[14px] text-ink/70 leading-relaxed line-clamp-4">
-            {event.shortDescription || event.description || 'Details coming soon…'}
-          </p>
-          {event.startDate && (
-            <div className="mt-3 flex items-center gap-1.5 text-ink/50 text-[10px] font-mono">
-              <Calendar className="w-3 h-3" />
-              <span>{formatDateDisplay(event.startDate)}</span>
-            </div>
-          )}
-        </div>
-
-        {/* Footer / speaker */}
-        <div className="border-t border-dashed border-ink/15 pt-3.5 mt-5 flex items-center justify-between">
-          <span className="font-mono text-[8.5px] text-ink/50 uppercase tracking-[0.05em] font-semibold truncate max-w-[80%]">
-            {event.speaker
-              ? `SPEAKER: ${event.speaker}`
-              : (event.venue || event.location)
-              ? `📍 ${event.venue || event.location}`
-              : 'SBC EVENT'}
+          <span className="bg-purple text-[9px] font-bold tracking-wider uppercase px-2.5 py-1 rounded-full text-white font-mono shadow-sm">
+            COMING SOON
           </span>
-          <div className="text-purple/60 shrink-0">
-            {event.icon === 'star'     && <Star  size={18} className="fill-purple/10" />}
-            {event.icon === 'heart'    && <Heart size={18} className="fill-purple/10" />}
-            {event.icon === 'scribble' && (
-              <svg className="w-5 h-5 text-purple" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-                <path d="M 4 15 C 8 10, 16 18, 20 12" />
-              </svg>
+        </div>
+
+        {/* Text Content */}
+        <motion.div
+          variants={{ initial: { y: 20 }, hover: { y: 0 } }}
+          transition={{ duration: 0.3, ease: 'easeOut' }}
+          className="relative z-10 flex flex-col gap-2 w-full text-left"
+        >
+          <h4 className="font-display font-semibold text-lg text-white leading-tight">{event.title}</h4>
+          <p className="text-[12px] text-white/70 leading-relaxed font-body line-clamp-2">
+            {event.description || event.shortDescription || 'Details coming soon…'}
+          </p>
+
+          {/* Date / Time / Location / Speaker */}
+          <div className="flex flex-wrap gap-x-4 gap-y-1.5 mt-1 text-[9px] text-white/55 font-mono">
+            <div className="flex items-center gap-1">
+              <Calendar className="w-3.5 h-3.5 text-purple-300" />
+              <span>{dateLabel}</span>
+            </div>
+            {(event.time || event.startDate) && (
+              <div className="flex items-center gap-1">
+                <Clock className="w-3.5 h-3.5 text-purple-300" />
+                <span>{event.time || (event.startDate?.includes('T') ? event.startDate.split('T')[1] : '')}</span>
+              </div>
+            )}
+            {(event.venue || event.location || event.mode) && (
+              <div className="flex items-center gap-1">
+                <MapPin className="w-3.5 h-3.5 text-purple-300" />
+                <span>{event.venue || event.location || event.mode}</span>
+              </div>
+            )}
+            {event.speaker && (
+              <div className="flex items-center gap-1">
+                <Users className="w-3.5 h-3.5 text-purple-300" />
+                <span>{event.speaker}</span>
+              </div>
             )}
           </div>
-        </div>
-      </div>
+
+          {/* Stay Tuned button (expands on hover) */}
+          <motion.div
+            variants={{ initial: { opacity: 0, height: 0, marginTop: 0 }, hover: { opacity: 1, height: 'auto', marginTop: 12 } }}
+            transition={{ duration: 0.3 }}
+            className="overflow-hidden"
+          >
+            <span
+              className="w-full inline-flex items-center justify-center gap-1.5 bg-purple/80 text-white font-body text-xs font-semibold py-2.5 rounded-lg select-none transition-all duration-300"
+            >
+              <span>Stay Tuned</span>
+            </span>
+          </motion.div>
+        </motion.div>
+      </motion.div>
     </motion.div>
   );
 }
@@ -631,7 +666,7 @@ function PastEventCard({ event, index, getTransition, shouldReduceMotion }) {
               {event.title}
             </DialogTitle>
             <p className="text-[12px] text-white/75 leading-relaxed font-body line-clamp-2">
-              {event.description}
+              {event.description || event.shortDescription}
             </p>
 
             {/* Date / Time / Location */}
@@ -682,8 +717,24 @@ function PastEventCard({ event, index, getTransition, shouldReduceMotion }) {
 
               <DialogDescription>
                 <p className="text-zinc-600 text-sm sm:text-base leading-relaxed font-body">
-                  {event.description || 'No detailed description available for this past event.'}
+                  {event.description || event.shortDescription || 'No detailed description available for this past event.'}
                 </p>
+
+                {event.highlights && event.highlights.length > 0 && (
+                  <div className="mt-6 pt-4 border-t border-purple-100">
+                    <h4 className="font-display font-bold text-sm text-purple uppercase tracking-wider mb-3">
+                      Event Highlights
+                    </h4>
+                    <ul className="flex flex-col gap-2.5">
+                      {event.highlights.map((highlight, idx) => (
+                        <li key={idx} className="flex items-start gap-2.5 text-zinc-600 text-xs sm:text-sm leading-relaxed">
+                          <span className="w-1.5 h-1.5 rounded-full bg-purple shrink-0 mt-2" />
+                          <span>{highlight}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
 
                 {(event.venue || event.location || event.speaker) && (
                   <div className="flex flex-wrap gap-x-6 gap-y-2 mt-4 pt-4 border-t border-purple-100 font-mono text-xs">

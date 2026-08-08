@@ -1,6 +1,24 @@
 import { useState } from 'react';
 import { FaLinkedinIn, FaTwitter, FaBehance, FaInstagram } from 'react-icons/fa';
 import { cn } from '../../lib/utils';
+// Helper to resolve route usernames from database names
+const getUsernameFromName = (name: string) => {
+  if (!name) return '';
+  const n = name.toLowerCase().trim();
+  if (n.startsWith('lekshmi')) return 'lekshmi';
+  if (n.startsWith('karthik')) return 'karthik';
+  if (n.includes('abin s george')) return 'abin-george';
+  if (n.includes('abin philip anil')) return 'abin-anil';
+  if (n.includes('arjun r kurup')) return 'arjun-kurup';
+  if (n.includes('arjun santhosh nair')) return 'arjun-nair';
+  if (n.includes('diya thresia')) return 'diya';
+  if (n.includes('mohammed adhil')) return 'adhil';
+  if (n.includes('s.p devanand') || n.includes('devanand')) return 'devanand';
+  if (n.includes('john c deepak')) return 'john';
+  if (n.includes('akshaj a')) return 'akshaj';
+  return n.split(' ')[0].replace(/[^a-z0-9]/g, '');
+};
+
 
 export interface TeamMember {
   id: string;
@@ -74,7 +92,7 @@ export default function TeamShowcase({ members = DEFAULT_MEMBERS }: TeamShowcase
   return (
     <div className="flex flex-col md:flex-row items-start gap-8 md:gap-10 lg:gap-14 select-none w-full max-w-5xl mx-auto py-8 px-4 md:px-6 font-sans">
       {/* ── Left: photo grid ── */}
-      <div className="flex gap-2 md:gap-3 flex-shrink-0 overflow-x-auto pb-1 md:pb-0">
+      <div className="flex gap-2 md:gap-3 flex-shrink-0 pb-1 md:pb-0">
         {/* Column 1 */}
         <div className="flex flex-col gap-2 md:gap-3">
           {col1.map((member) => (
@@ -148,10 +166,14 @@ function PhotoCard({
   const isActive = hoveredId === member.id;
   const isDimmed = hoveredId !== null && !isActive;
 
+  const username = getUsernameFromName(member.name);
   return (
     <div
+      onClick={() => {
+        if (username) window.location.href = `/${username}`;
+      }}
       className={cn(
-        'overflow-hidden rounded-xl cursor-pointer flex-shrink-0 transition-opacity duration-300',
+        'overflow-hidden rounded-xl cursor-pointer flex-shrink-0 transition-all duration-300 hover:scale-[1.02] active:scale-[0.98]',
         className,
         isDimmed ? 'opacity-60' : 'opacity-100',
       )}
@@ -187,10 +209,14 @@ function MemberRow({
   const isDimmed = hoveredId !== null && !isActive;
   const hasSocial = member.social?.twitter ?? member.social?.linkedin ?? member.social?.instagram ?? member.social?.behance;
 
+  const username = getUsernameFromName(member.name);
   return (
     <div
+      onClick={() => {
+        if (username) window.location.href = `/${username}`;
+      }}
       className={cn(
-        'cursor-pointer transition-opacity duration-300',
+        'cursor-pointer transition-all duration-300 hover:translate-x-1',
         isDimmed ? 'opacity-50' : 'opacity-100',
       )}
       onMouseEnter={() => onHover(member.id)}
