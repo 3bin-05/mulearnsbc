@@ -114,7 +114,7 @@ export default function OpenMic() {
       <div className="absolute bottom-12 right-1/4 w-96 h-96 bg-purple/5 rounded-full blur-3xl pointer-events-none -z-10" />
 
       {/* Hero Grid Block */}
-      <div ref={refHeader} className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center mb-24">
+      <div ref={refHeader} className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center mb-12">
         {/* Left Column: Typography, Description, and CTA */}
         <motion.div
           initial={{ opacity: 0, y: getInitialY(20) }}
@@ -190,7 +190,7 @@ export default function OpenMic() {
       </div>
 
       {/* Feature Row Block */}
-      <div ref={refFeatures} className="w-full mb-24 border-t border-hairline pt-16">
+      <div ref={refFeatures} className="w-full mb-24 border-t border-hairline pt-8">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
           {[
             {
