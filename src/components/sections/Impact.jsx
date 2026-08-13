@@ -198,12 +198,19 @@ function ProjectCard({ project, index, getTransition, shouldReduceMotion }) {
             {/* Tech Stack / Tags & Open Source Badges */}
             <div className="flex flex-wrap gap-1.5 mt-2">
               {project.techStack && project.techStack.slice(0, 3).map((tech) => (
-                <span key={tech} className="font-mono text-[8px] uppercase font-semibold text-purple-300 bg-purple-900/50 border border-purple-500/20 px-2 py-0.5 rounded-full select-none">
+                <span
+                  key={tech}
+                  className="font-mono text-[10px] uppercase font-semibold px-2.5 py-0.5 rounded-full select-none"
+                  style={{ color: '#C084FC', background: 'rgba(46,16,101,0.55)', border: '1px solid rgba(168,85,247,0.4)' }}
+                >
                   {tech}
                 </span>
               ))}
               {project.isOpenSource && (
-                <span className="font-mono text-[8px] uppercase font-semibold text-emerald-300 bg-emerald-950/50 border border-emerald-500/20 px-2 py-0.5 rounded-full select-none">
+                <span
+                  className="font-mono text-[10px] uppercase font-semibold px-2.5 py-0.5 rounded-full select-none"
+                  style={{ color: '#6ee7b7', background: 'rgba(6,78,59,0.50)', border: '1px solid rgba(16,185,129,0.4)' }}
+                >
                   OPEN SOURCE
                 </span>
               )}
@@ -220,9 +227,12 @@ function ProjectCard({ project, index, getTransition, shouldReduceMotion }) {
               className="h-64 sm:h-80 w-full object-cover rounded-t-[22px]"
             />
             <div className="p-6 sm:p-8 flex flex-col gap-4 text-left">
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-purple-100 pb-4">
+              <div className="flex flex-wrap items-center justify-between gap-2 pb-4" style={{ borderBottom: '1px solid #EDE9FE' }}>
                 <div className="flex items-center gap-2">
-                  <span className="bg-purple-100 text-purple-700 border border-purple-200 text-[10px] font-bold tracking-wider uppercase px-3 py-1 rounded-full font-mono">
+                  <span
+                    className="text-[10px] font-bold tracking-wider uppercase px-3 py-1 rounded-full font-mono"
+                    style={{ background: '#EDE9FE', color: '#6D28D9', border: '1px solid #DDD6FE' }}
+                  >
                     {project.projectStatus || 'VERIFIED PROJECT'}
                   </span>
                   {project.isOpenSource && (
@@ -272,10 +282,14 @@ function ProjectCard({ project, index, getTransition, shouldReduceMotion }) {
                 {/* Tech Stack tags */}
                 {project.techStack && project.techStack.length > 0 && (
                   <div className="mb-6">
-                    <h4 className="text-xs font-bold uppercase tracking-wider text-purple font-mono mb-2">Technologies Used</h4>
+                    <h4 className="text-xs font-bold uppercase tracking-wider font-mono mb-3" style={{ color: '#7C3AED' }}>Technologies Used</h4>
                     <div className="flex flex-wrap gap-2">
                       {project.techStack.map((tech) => (
-                        <span key={tech} className="font-mono text-xs text-purple bg-purple-50 border border-purple-200/60 px-3 py-1 rounded-full select-none">
+                        <span
+                          key={tech}
+                          className="font-mono text-xs font-semibold px-3 py-1.5 rounded-full select-none transition-colors duration-150"
+                          style={{ color: '#7C3AED', background: '#F3EEFF', border: '1px solid rgba(124,58,237,0.2)' }}
+                        >
                           {tech}
                         </span>
                       ))}
@@ -284,7 +298,7 @@ function ProjectCard({ project, index, getTransition, shouldReduceMotion }) {
                 )}
 
                 {/* Author Info & Links */}
-                <div className="flex flex-col gap-3.5 pt-4 border-t border-purple-100 font-mono text-xs">
+                <div className="flex flex-col gap-3.5 pt-4 font-mono text-xs" style={{ borderTop: '1px solid #EDE9FE' }}>
                   {project.authorName && (
                     <div className="flex items-center gap-2 text-zinc-700">
                       <span className="font-bold text-purple uppercase w-24 shrink-0">Author:</span>

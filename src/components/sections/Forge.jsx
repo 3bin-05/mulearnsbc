@@ -45,6 +45,8 @@ export default function Forge() {
   const [submitError, setSubmitError] = useState('');
   const [formData, setFormData] = useState({
     projectName: '',
+    description: '',
+    techStack: '',
     isOpenSource: 'yes',
     needContribution: 'yes',
     githubLink: '',
@@ -111,6 +113,8 @@ export default function Forge() {
       setSubmitError('');
       setFormData({
         projectName: '',
+        description: '',
+        techStack: '',
         isOpenSource: 'yes',
         needContribution: 'yes',
         githubLink: '',
@@ -141,6 +145,10 @@ export default function Forge() {
     setIsSubmitting(true);
 
     const nameClean = formData.projectName.trim();
+    const descriptionClean = formData.description.trim();
+    const techStackClean = formData.techStack
+      ? formData.techStack.split(',').map(t => t.trim()).filter(t => t.length > 0)
+      : [];
     const linkClean = formData.githubLink.trim();
     const liveUrlClean = formData.liveUrl.trim();
     const cardImageClean = formData.cardImage.trim();
@@ -152,6 +160,12 @@ export default function Forge() {
 
     if (!nameClean) {
       setSubmitError('Project Name is required.');
+      setIsSubmitting(false);
+      return;
+    }
+
+    if (!descriptionClean) {
+      setSubmitError('Project Description is required.');
       setIsSubmitting(false);
       return;
     }
@@ -184,6 +198,8 @@ export default function Forge() {
     try {
       await addDoc(collection(db, 'forge_applications'), {
         projectName: nameClean,
+        description: descriptionClean,
+        techStack: techStackClean,
         isOpenSource: formData.isOpenSource === 'yes',
         needContribution: formData.needContribution,
         githubLink: linkClean,
@@ -298,37 +314,40 @@ export default function Forge() {
           initial={{ opacity: 0, y: getInitialY(20) }}
           animate={inViewFeatured ? { opacity: 1, y: 0 } : { opacity: 0, y: getInitialY(20) }}
           transition={getTransition(0.6)}
-          className="flex flex-col items-center justify-center text-center mb-16 gap-4"
+          className="flex flex-col md:flex-row md:items-end justify-between mb-16 gap-6 relative"
         >
-          <div className="flex items-center justify-center gap-2 mb-1">
-            <span className="text-purple text-[10px] select-none">✦</span>
-            <span className="font-mono text-[10.5px] font-bold text-purple uppercase tracking-[0.25em]">
-              FORGE PROJECTS
-            </span>
-            <span className="text-purple text-[10px] select-none">✦</span>
+          {/* Left Side: Tagline, Title, Description */}
+          <div className="flex flex-col items-start text-left max-w-[620px]">
+            <div className="flex items-center gap-2 mb-3">
+              <span className="text-purple text-[10px] select-none">✦</span>
+              <span className="font-mono text-[10.5px] font-bold text-purple uppercase tracking-[0.25em]">
+                FORGE PROJECTS
+              </span>
+              <span className="text-purple text-[10px] select-none">✦</span>
+            </div>
+
+            <h3 className="font-display font-semibold text-[32px] sm:text-[40px] tracking-tight text-ink leading-tight relative inline-block">
+              Forge{' '}
+              <span className="font-cursive text-purple text-[38px] sm:text-[48px] inline-block rotate-[-2deg] ml-1 select-none">
+                Projects
+              </span>
+            </h3>
+            
+            {/* Hand-drawn underline under Projects */}
+            <div className="relative w-48 h-2 pointer-events-none -mt-1 mb-4">
+              <svg className="w-full h-full text-purple/60" viewBox="0 0 200 8" preserveAspectRatio="none" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="M 2 4 Q 50 2, 100 5 T 198 3" />
+              </svg>
+            </div>
+
+            <p className="text-[13.5px] sm:text-[14px] text-ink/65 leading-relaxed font-body">
+              Student-built, community-approved. Click any card to explore.
+            </p>
           </div>
 
-          <h3 className="font-display font-semibold text-[32px] sm:text-[40px] tracking-tight text-ink leading-tight relative inline-block">
-            Forge{' '}
-            <span className="font-cursive text-purple text-[38px] sm:text-[48px] inline-block rotate-[-2deg] ml-1 select-none">
-              Projects
-            </span>
-          </h3>
-          
-          {/* Hand-drawn underline under Projects */}
-          <div className="relative w-48 h-2 mx-auto pointer-events-none -mt-1 mb-2">
-            <svg className="w-full h-full text-purple/60" viewBox="0 0 200 8" preserveAspectRatio="none" fill="none" stroke="currentColor" strokeWidth="2">
-              <path d="M 2 4 Q 50 2, 100 5 T 198 3" />
-            </svg>
-          </div>
-
-          <p className="text-[13.5px] sm:text-[14px] text-ink/65 leading-relaxed font-body max-w-[46ch] mx-auto">
-            Student-built, community-approved. Click any card to explore.
-          </p>
-
-          {/* Click to expand hint — only when there are projects */}
+          {/* Right Side: Click to expand hint — only when there are projects */}
           {!projectsLoading && featuredProjects.length > 0 && (
-            <div className="flex items-center gap-2 select-none justify-center mt-2">
+            <div className="flex items-center gap-2 select-none self-start md:self-end shrink-0">
               <span className="font-cursive text-purple text-[17px] font-medium leading-none rotate-[-4deg] mr-1 block">
                 Click to expand
               </span>
@@ -576,6 +595,36 @@ export default function Forge() {
                         placeholder="e.g. KarmaCalc"
                         value={formData.projectName}
                         onChange={(e) => setFormData({ ...formData, projectName: e.target.value })}
+                        className="w-full px-4 py-2.5 rounded-[8px] border border-hairline bg-off-white text-ink font-body text-[13.5px] placeholder:text-ink/35 focus:outline-none focus:border-purple focus:ring-1 focus:ring-purple transition-all duration-200"
+                      />
+                    </div>
+
+                    {/* Project Description Field */}
+                    <div className="flex flex-col mb-4">
+                      <label className="font-display font-semibold text-[13px] text-ink/80 mb-1.5">
+                        Project Description *
+                      </label>
+                      <textarea
+                        required
+                        rows={3}
+                        placeholder="Describe what your project does, the problem it solves, and how it helps the community."
+                        value={formData.description}
+                        onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+                        className="w-full px-4 py-2.5 rounded-[8px] border border-hairline bg-off-white text-ink font-body text-[13.5px] placeholder:text-ink/35 focus:outline-none focus:border-purple focus:ring-1 focus:ring-purple transition-all duration-200 resize-none"
+                      />
+                    </div>
+
+                    {/* Tech Stack Field */}
+                    <div className="flex flex-col mb-4">
+                      <label className="font-display font-semibold text-[13px] text-ink/80 mb-1.5">
+                        Tech Stack / Technologies
+                        <span className="ml-1.5 font-body font-normal text-[11px] text-ink/40">(comma-separated)</span>
+                      </label>
+                      <input
+                        type="text"
+                        placeholder="e.g. React, Node.js, Firebase, Tailwind"
+                        value={formData.techStack}
+                        onChange={(e) => setFormData({ ...formData, techStack: e.target.value })}
                         className="w-full px-4 py-2.5 rounded-[8px] border border-hairline bg-off-white text-ink font-body text-[13.5px] placeholder:text-ink/35 focus:outline-none focus:border-purple focus:ring-1 focus:ring-purple transition-all duration-200"
                       />
                     </div>
@@ -881,13 +930,17 @@ function ForgeProjectCard({ project, index, getTransition, shouldReduceMotion })
                 project.techStack.slice(0, 3).map((tech) => (
                   <span
                     key={tech}
-                    className="font-mono text-[8px] uppercase font-semibold text-purple-300 bg-purple-900/50 border border-purple-500/20 px-2 py-0.5 rounded-full select-none"
+                    className="font-mono text-[10px] uppercase font-semibold px-2.5 py-0.5 rounded-full select-none"
+                    style={{ color: '#C084FC', background: 'rgba(46,16,101,0.55)', border: '1px solid rgba(168,85,247,0.4)' }}
                   >
                     {tech}
                   </span>
                 ))}
               {project.isOpenSource && (
-                <span className="font-mono text-[8px] uppercase font-semibold text-emerald-300 bg-emerald-950/50 border border-emerald-500/20 px-2 py-0.5 rounded-full select-none">
+                <span
+                  className="font-mono text-[10px] uppercase font-semibold px-2.5 py-0.5 rounded-full select-none"
+                  style={{ color: '#6ee7b7', background: 'rgba(6,78,59,0.50)', border: '1px solid rgba(16,185,129,0.4)' }}
+                >
                   OPEN SOURCE
                 </span>
               )}
@@ -904,9 +957,12 @@ function ForgeProjectCard({ project, index, getTransition, shouldReduceMotion })
               className="h-64 sm:h-80 w-full object-cover rounded-t-[22px]"
             />
             <div className="p-6 sm:p-8 flex flex-col gap-4 text-left">
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-purple-100 pb-4">
+              <div className="flex flex-wrap items-center justify-between gap-2 pb-4" style={{ borderBottom: '1px solid #EDE9FE' }}>
                 <div className="flex items-center gap-2">
-                  <span className="bg-purple-100 text-purple-700 border border-purple-200 text-[10px] font-bold tracking-wider uppercase px-3 py-1 rounded-full font-mono">
+                  <span
+                    className="text-[10px] font-bold tracking-wider uppercase px-3 py-1 rounded-full font-mono"
+                    style={{ background: '#EDE9FE', color: '#6D28D9', border: '1px solid #DDD6FE' }}
+                  >
                     {project.projectStatus || 'FEATURED PROJECT'}
                   </span>
                   {project.isOpenSource && (
@@ -958,12 +1014,13 @@ function ForgeProjectCard({ project, index, getTransition, shouldReduceMotion })
                 {/* Tech Stack */}
                 {project.techStack && project.techStack.length > 0 && (
                   <div className="mb-6">
-                    <h4 className="text-xs font-bold uppercase tracking-wider text-purple font-mono mb-2">Technologies Used</h4>
+                    <h4 className="text-xs font-bold uppercase tracking-wider font-mono mb-3" style={{ color: '#7C3AED' }}>Technologies Used</h4>
                     <div className="flex flex-wrap gap-2">
                       {project.techStack.map((tech) => (
                         <span
                           key={tech}
-                          className="font-mono text-xs text-purple bg-purple-50 border border-purple-200/60 px-3 py-1 rounded-full select-none"
+                          className="font-mono text-xs font-semibold px-3 py-1.5 rounded-full select-none transition-colors duration-150"
+                          style={{ color: '#7C3AED', background: '#F3EEFF', border: '1px solid rgba(124,58,237,0.2)' }}
                         >
                           {tech}
                         </span>
@@ -973,7 +1030,7 @@ function ForgeProjectCard({ project, index, getTransition, shouldReduceMotion })
                 )}
 
                 {/* Author Info */}
-                <div className="flex flex-col gap-3.5 pt-4 border-t border-purple-100 font-mono text-xs">
+                <div className="flex flex-col gap-3.5 pt-4 font-mono text-xs" style={{ borderTop: '1px solid #EDE9FE' }}>
                   {project.authorName && (
                     <div className="flex items-center gap-2 text-zinc-700">
                       <span className="font-bold text-purple uppercase w-24 shrink-0">Author:</span>
