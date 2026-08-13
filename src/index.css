@@ -54,6 +54,12 @@
     background-color: var(--black);
     color: var(--white);
     font-family: 'Gilroy', 'Inter', sans-serif;
+    -ms-overflow-style: none; /* IE and Edge */
+    scrollbar-width: none; /* Firefox */
+  }
+
+  html::-webkit-scrollbar {
+    display: none; /* Chrome, Safari, and Opera */
   }
 
   body {
@@ -62,6 +68,12 @@
     min-height: 100vh;
     overflow-x: hidden;
     background-color: #0B0B0D; /* Ensure black bg matches layout */
+    -ms-overflow-style: none; /* IE and Edge */
+    scrollbar-width: none; /* Firefox */
+  }
+
+  body::-webkit-scrollbar {
+    display: none; /* Chrome, Safari, and Opera */
   }
 
   /* prefers-reduced-motion: Handled per-component via Framer Motion's useReducedMotion() hook.
