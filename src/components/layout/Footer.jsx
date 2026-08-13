@@ -10,6 +10,7 @@ import {
   ShieldCheck, 
   ArrowRight
 } from 'lucide-react';
+import { FaDiscord, FaInstagram, FaLinkedinIn, FaWhatsapp } from 'react-icons/fa6';
 
 // Import footer assets
 import footerMuSketch from '../../assets/footer_mu_sketch.png';
@@ -52,10 +53,10 @@ export default function Footer() {
   const currentYear = new Date().getFullYear();
 
   return (
-    <footer className="relative bg-white text-ink border-t border-hairline pt-28 pb-8 select-none font-body">
+    <footer className="relative bg-white text-ink border-t border-hairline pt-12 pb-3 select-none font-body">
       
       {/* 1. Large Branding Sketch Header (Light Background) */}
-      <div className="max-w-[1180px] mx-auto px-6 mb-12">
+      <div className="max-w-[1180px] mx-auto px-6 mb-6">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
           {/* Left: µ Greek sketch */}
           <div className="lg:col-span-3 flex justify-center lg:justify-start">
@@ -90,7 +91,7 @@ export default function Footer() {
       </div>
 
       {/* 2. Core Values Horizontal Banner (Infinite Loop Marquee) */}
-      <div className="border-t border-b border-hairline/60 py-4 bg-white overflow-hidden select-none w-full relative">
+      <div className="border-t border-b border-hairline/60 py-2.5 bg-white overflow-hidden select-none w-full relative">
         <div className="flex items-center gap-8 animate-marquee whitespace-nowrap">
           {[...valueBadges, ...valueBadges].map((badge, idx) => {
             const Icon = badge.icon;
@@ -110,7 +111,7 @@ export default function Footer() {
       </div>
 
       {/* 3. Detailed Footer Columns */}
-      <div className="max-w-[1180px] mx-auto px-6 pt-16 pb-0 relative z-10">
+      <div className="max-w-[1180px] mx-auto px-6 pt-6 pb-0 relative z-10">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
           
           {/* Column 1: Chapter Logo & Info */}
@@ -141,9 +142,7 @@ export default function Footer() {
                 className="w-8 h-8 rounded-full border border-hairline flex items-center justify-center text-ink/75 hover:bg-[#F3EEFF] hover:text-purple hover:border-purple/30 transition-all duration-300 bg-white shadow-sm"
                 aria-label="Discord"
               >
-                <svg className="w-3.5 h-3.5 fill-current" viewBox="0 0 127.14 96.36">
-                  <path d="M107.7,8.07A105.15,105.15,0,0,0,77.26,0a77.19,77.19,0,0,0-3.3,6.83A96.67,96.67,0,0,0,53.22,6.83,77.19,77.19,0,0,0,49.88,0,105.15,105.15,0,0,0,19.44,8.07C3.66,31.58-1.86,54.65,1,77.53A105.73,105.73,0,0,0,32,96.36a77.7,77.7,0,0,0,6.63-10.85,68.43,68.43,0,0,1-10.5-5c.9-.65,1.76-1.34,2.58-2a75.59,75.59,0,0,0,72.9,0c.82.71,1.68,1.4,2.58,2a68.43,68.43,0,0,1-10.5,5,77.7,77.7,0,0,0,6.63,10.85,105.73,105.73,0,0,0,31.06-18.83C129.24,49.27,123,26.41,107.7,8.07ZM42.45,65.69C36.18,65.69,31,60,31,53S36.18,40.36,42.45,40.36,53.83,46,53.83,53,48.72,65.69,42.45,65.69Zm42.24,0C78.41,65.69,73.24,60,73.24,53S78.41,40.36,84.69,40.36,96.07,46,96.07,53,91,65.69,84.69,65.69Z" />
-                </svg>
+                <FaDiscord className="w-4 h-4" />
               </a>
               {/* Instagram */}
               <a 
@@ -153,11 +152,7 @@ export default function Footer() {
                 className="w-8 h-8 rounded-full border border-hairline flex items-center justify-center text-ink/75 hover:bg-[#F3EEFF] hover:text-purple hover:border-purple/30 transition-all duration-300 bg-white shadow-sm"
                 aria-label="Instagram"
               >
-                <svg className="w-3.5 h-3.5 fill-none stroke-current" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24">
-                  <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
-                  <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
-                  <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
-                </svg>
+                <FaInstagram className="w-4 h-4" />
               </a>
               {/* LinkedIn */}
               <a 
@@ -167,11 +162,7 @@ export default function Footer() {
                 className="w-8 h-8 rounded-full border border-hairline flex items-center justify-center text-ink/75 hover:bg-[#F3EEFF] hover:text-purple hover:border-purple/30 transition-all duration-300 bg-white shadow-sm"
                 aria-label="LinkedIn"
               >
-                <svg className="w-3.5 h-3.5 fill-none stroke-current" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24">
-                  <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z" />
-                  <rect x="2" y="9" width="4" height="12" />
-                  <circle cx="4" cy="4" r="2" />
-                </svg>
+                <FaLinkedinIn className="w-4 h-4" />
               </a>
               {/* WhatsApp */}
               <a 
@@ -181,9 +172,7 @@ export default function Footer() {
                 className="w-8 h-8 rounded-full border border-hairline flex items-center justify-center text-ink/75 hover:bg-[#F3EEFF] hover:text-purple hover:border-purple/30 transition-all duration-300 bg-white shadow-sm"
                 aria-label="WhatsApp"
               >
-                <svg className="w-3.5 h-3.5 fill-current" viewBox="0 0 16 16">
-                  <path d="M13.601 2.326A7.85 7.85 0 0 0 7.994 0C3.627 0 .068 3.558.064 7.93a7.9 7.9 0 0 0 1.08 3.971L0 16l4.2-1.1a7.8 7.8 0 0 0 3.79 1.01h.007a7.86 7.86 0 0 0 7.86-7.858 7.8 7.8 0 0 0-2.256-5.627h-.002zm-5.607 11.3a6.6 6.6 0 0 1-3.378-.928l-.242-.143-2.5 1 .65-2.463-.159-.253a6.56 6.56 0 0 1-1.007-3.5C2.33 4.545 5.12 1.76 8.5 1.76 11.88 1.76 14.67 4.545 14.67 7.93a6.58 6.58 0 0 1-6.676 6.697M11.67 9.871c-.195-.1-.195-.1-.65-.325-.455-.225-.765-.375-.855-.425-.09-.05-.18-.1-.28-.05-.1.05-.2.15-.3.25-.1.1-.2.25-.3.35-.1.1-.2.15-.4.05-.2-.1-.85-.3-1.625-1-.6-.525-.975-1.15-1.125-1.35-.15-.2-.05-.3.05-.4.1-.1.2-.25.3-.35.1-.1.15-.2.2-.3.05-.1 0-.25-.05-.35-.05-.1-.425-1-.575-1.375-.15-.375-.3-.375-.425-.375-.125 0-.275 0-.425 0-.15 0-.4.05-.625.3-.225.25-.85.825-.85 2.025 0 1.2 1 2.375 1.125 2.55.125.175 1.825 2.825 4.475 3.825.625.25 1.125.4 1.5.525.625.175 1.175.15 1.625.075.5-.075 1.5-.625 1.725-1.2.225-.575.225-1.075.15-1.2-.075-.125-.225-.2-.425-.3"/>
-                </svg>
+                <FaWhatsapp className="w-4 h-4" />
               </a>
             </div>
           </div>
@@ -249,7 +238,7 @@ export default function Footer() {
         </div>
 
         {/* 4. Bottom copyright and credits */}
-        <div className="border-t border-hairline pt-8 mt-12 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="border-t border-hairline pt-4 mt-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
           <span className="font-body text-[10px] text-ink/40">
             © {currentYear} µLearn SBC Chapter. All rights reserved.
           </span>

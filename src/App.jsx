@@ -13,6 +13,8 @@ import OpenMic from './components/sections/OpenMic';
 import { GlassmorphismPortfolioBlock } from './components/ui/glassmorphism-portfolio-block-shadcnui';
 import ExecomTeamPage from './components/sections/ExecomTeamPage';
 import NotFound from './components/sections/NotFound';
+import { Preloader } from './components/ui/Preloader';
+import { WelcomeTray } from './components/ui/WelcomeTray';
 
 
 const EXECOM_PROFILES = [
@@ -87,6 +89,8 @@ function App() {
 
   return (
     <>
+      <Preloader />
+      <WelcomeTray />
       {content}
     </>
   );

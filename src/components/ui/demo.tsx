@@ -1,9 +1,5 @@
-import TeamShowcase from "@/components/ui/team-showcase";
+import { Component } from "@/components/ui/luma-spin";
 
-export default function TeamShowcaseDemo() {
-  return (
-    <div className="min-h-screen flex items-center justify-center p-8">
-      <TeamShowcase />
-    </div>
-  );
+export default function DemoOne() {
+  return <Component />;
 }

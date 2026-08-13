@@ -140,4 +140,7 @@ The site is deployed on **Vercel** — push to `main` triggers an automatic depl
 
 ## 📄 License
 
-MIT — MuLearn Student Business Club
+This project is proprietary. The design structure, user interface layouts, custom components, and assets of this repository solely belong to **µLearn SBC**.
+
+For full permissions and restrictions, please see the [LICENSE](LICENSE) file.
+
