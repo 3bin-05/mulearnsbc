@@ -235,58 +235,6 @@ export default function OpenMic() {
           ))}
         </div>
       </div>
-
-      {/* Bottom Callout Banner */}
-      <div ref={refBanner} className="w-full">
-        <motion.div
-          initial={{ opacity: 0, y: getInitialY(20) }}
-          animate={inViewBanner ? { opacity: 1, y: 0 } : { opacity: 0, y: getInitialY(20) }}
-          transition={getTransition(0.7, 0.1)}
-          className="w-full bg-purple-tint/30 border border-purple/10 rounded-[20px] p-6 sm:p-8 flex flex-col md:flex-row items-center justify-between gap-6 relative overflow-hidden shadow-sm"
-        >
-          {/* Left Details */}
-          <div className="flex items-center gap-5 text-left w-full md:w-auto relative z-10">
-            {/* Mic circle with dashed loop border */}
-            <div className="relative w-14 h-14 shrink-0">
-              <div className="absolute inset-0 rounded-full border border-dashed border-purple/30 animate-[spin_40s_linear_infinite]" />
-              <div className="absolute top-1 left-1 w-12 h-12 rounded-full bg-purple text-white flex items-center justify-center shadow-md shrink-0">
-                <Mic size={22} className="stroke-[2px]" />
-              </div>
-            </div>
-            {/* Text description */}
-            <div className="flex flex-col">
-              <h4 className="font-display font-semibold text-lg sm:text-xl text-ink leading-none">
-                Have a topic in mind?{' '}
-                <span className="font-cursive text-purple text-[23px] sm:text-[27px] inline-block rotate-[-2.5deg] ml-1 select-none">
-                  We'd love to hear it!
-                </span>
-              </h4>
-              <p className="text-[13px] sm:text-[13.5px] text-ink/65 font-body leading-relaxed mt-2">
-                Fill in your details and topic, and our team will get in touch with you<br />
-                to help you plan your session.
-              </p>
-            </div>
-          </div>
-
-          {/* Right Button */}
-          <div className="relative w-full md:w-auto shrink-0 z-10">
-            <motion.button
-              onClick={() => setIsModalOpen(true)}
-              whileHover={{ y: -2, scale: 1.02 }}
-              whileTap={{ scale: 0.98 }}
-              className="group relative overflow-hidden w-full md:w-auto inline-flex items-center justify-center gap-1.5 bg-purple text-white font-body text-[13.5px] font-bold px-8 py-3.5 rounded-[10px] shadow-[0_4px_12px_rgba(124,58,237,0.15)] text-center cursor-pointer select-none"
-            >
-              <span className="absolute inset-0 bg-[#A78BFA] scale-x-0 group-hover:scale-x-100 origin-left transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]" />
-              <span className="relative z-10 flex items-center gap-1.5">
-                <FileText size={15} />
-                <span>Fill in Your Details</span>
-                <ArrowRight size={14} className="stroke-[2.5px] ml-1" />
-              </span>
-            </motion.button>
-          </div>
-        </motion.div>
-      </div>
-
       {/* Overlay Modal Form */}
       <AnimatePresence>
         {isModalOpen && (

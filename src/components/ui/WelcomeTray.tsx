@@ -31,10 +31,10 @@ export const WelcomeTray = () => {
     let closeTimer: NodeJS.Timeout;
 
     if (!savedName) {
-      // If name is not set, open the tray automatically to prompt them
+      // If name is not set, open the tray once the preloader has fully exited (~2850ms)
       openTimer = setTimeout(() => {
         setIsOpen(true);
-      }, 2000);
+      }, 3000);
     } else {
       // If name is set, show a friendly welcome back toast/card for 5 seconds, then auto-minimize
       openTimer = setTimeout(() => {
@@ -42,7 +42,7 @@ export const WelcomeTray = () => {
         closeTimer = setTimeout(() => {
           setIsOpen(false);
         }, 5000);
-      }, 2000);
+      }, 3000);
     }
 
     return () => {
@@ -82,7 +82,7 @@ export const WelcomeTray = () => {
     <div className="fixed bottom-6 right-6 z-[9998] font-sans selection:bg-purple selection:text-white">
       {/* Floating Card */}
       <div
-        className={`absolute bottom-20 right-0 w-[310px] bg-white rounded-3xl p-5 border border-hairline transition-all duration-500 origin-bottom-right ${
+        className={`absolute bottom-20 right-0 w-[310px] bg-white/70 backdrop-blur-md rounded-3xl p-5 border border-hairline transition-all duration-500 origin-bottom-right ${
           isOpen
             ? 'opacity-100 scale-100 translate-y-0'
             : 'opacity-0 scale-75 translate-y-10 pointer-events-none'

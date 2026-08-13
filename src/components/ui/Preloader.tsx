@@ -15,8 +15,8 @@ export const Preloader = () => {
 
     const handleLoad = () => {
       const elapsed = Date.now() - startTime;
-      // Ensure the preloader displays for at least 6 seconds
-      const remainingTime = Math.max(0, 6000 - elapsed);
+      // Ensure the preloader displays for at least 4 seconds
+      const remainingTime = Math.max(0, 2000 - elapsed);
 
       slideTimer = setTimeout(() => {
         setSlideUp(true);
@@ -32,8 +32,8 @@ export const Preloader = () => {
       handleLoad();
     } else {
       window.addEventListener('load', handleLoad);
-      // Fallback timer (8 seconds max) to prevent layout blocking in case of resource loading issues
-      const fallbackTimer = setTimeout(handleLoad, 8000);
+      // Fallback timer (6 seconds max) to prevent layout blocking in case of resource loading issues
+      const fallbackTimer = setTimeout(handleLoad, 3000);
 
       return () => {
         window.removeEventListener('load', handleLoad);
