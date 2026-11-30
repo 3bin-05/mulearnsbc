@@ -64,7 +64,7 @@ export default function Impact() {
   };
 
   return (
-    <Section id="impact" tone="light" className="relative">
+    <Section id="impact" tone="light" className="relative !pb-12 md:!pb-16 lg:!pb-20">
       
       {/* Section Header */}
       <div className="relative flex flex-col md:flex-row md:items-end justify-between mb-8 gap-6 z-10">

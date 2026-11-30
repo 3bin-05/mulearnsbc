@@ -28,7 +28,7 @@ export default function Section({
   return (
     <section
       id={id}
-      className={`py-[64px] md:py-[96px] lg:py-[160px] transition-colors duration-300 ${toneClasses[tone] || toneClasses.light} ${className}`}
+      className={`py-[56px] md:py-[72px] lg:py-[88px] transition-colors duration-300 ${toneClasses[tone] || toneClasses.light} ${className}`}
     >
       <div className={`max-w-[1180px] mx-auto px-6 ${containerClassName}`}>
         {children}

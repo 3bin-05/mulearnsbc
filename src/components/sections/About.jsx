@@ -1,6 +1,5 @@
 import React, { useRef } from 'react';
 import { motion, useInView, useReducedMotion } from 'framer-motion';
-import { Calendar, Star, Users, Rocket } from 'lucide-react';
 import Section from '../layout/Section';
 import campusSketch from '../../assets/campus_sketch.png';
 import CountUp from '../reactbits/CountUp';
@@ -32,7 +31,7 @@ export default function About() {
   const inViewStats = useInView(refStats, { once: true, margin: '-5%' });
 
   return (
-    <Section id="about" tone="light">
+    <Section id="about" tone="light" className="!pt-10 md:!pt-14 lg:!pt-16 !pb-12 md:!pb-16 lg:!pb-20">
       {/* Main Grid: Left Paragraphs & Right Campus Sketch */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-center">
         
@@ -96,87 +95,37 @@ export default function About() {
 
       </div>
 
-      {/* Bottom Horizontal Stats Card */}
+      {/* Bottom Horizontal Stats Row */}
       <motion.div
         ref={refStats}
         animate={inViewStats ? { opacity: 1, y: 0 } : { opacity: 0, y: shouldReduceMotion ? 0 : 24 }}
         transition={getTransition(0.7, 0.2)}
-        className="w-full bg-white rounded-[24px] shadow-[0_20px_45px_rgba(0,0,0,0.03)] p-6 md:p-8 mt-16 md:mt-20 relative z-10"
+        className="w-full max-w-[1060px] mx-auto mt-16 md:mt-20 relative z-10"
       >
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-0 items-center">
-          
-          {/* Stat 1: Events Held */}
-          <div className="flex items-center gap-4 lg:pr-8 lg:border-r lg:border-purple/25">
-            <div className="h-12 w-12 rounded-[16px] bg-purple-tint text-purple flex items-center justify-center shrink-0 animate-wiggle">
-              <Calendar size={20} className="stroke-[2.25]" />
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-y-8 lg:gap-y-0 lg:divide-x lg:divide-hairline items-center">
+          {[
+            { value: <CountUp to={50} suffix="+" />, label: 'Events Held' },
+            { value: <CountUp to={100} suffix="+" />, label: 'Students Engaged' },
+            { value: <CountUp to={300} suffix="K+" />, label: 'Karma Points' },
+            { value: <>&infin;</>, label: 'Impact Created', isSymbol: true },
+          ].map((stat) => (
+            <div
+              key={stat.label}
+              className="flex flex-col items-center justify-center text-center px-4 py-2"
+            >
+              <span
+                className={`font-display font-bold text-purple leading-none mb-2.5 ${
+                  stat.isSymbol ? 'text-4xl sm:text-[42px]' : 'text-3xl sm:text-[36px]'
+                }`}
+              >
+                {stat.value}
+              </span>
+              <span className="font-body text-[13px] sm:text-[14px] text-ink/55 font-medium mb-3.5">
+                {stat.label}
+              </span>
+              <span className="w-6 h-[2px] rounded-full bg-purple" />
             </div>
-            <div className="flex flex-col">
-              <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-ink/75 block leading-none mb-2">
-                EVENTS HELD
-              </span>
-              <span className="font-display font-bold text-3xl sm:text-4xl text-purple block leading-none mb-2">
-                <CountUp to={50} suffix="+" />
-              </span>
-              <span className="font-sans text-[12px] text-ink/65 block leading-snug">
-                Workshops, sessions & hackathons
-              </span>
-            </div>
-          </div>
-
-          {/* Stat 2: Students Engaged */}
-          <div className="flex items-center gap-4 lg:px-8 lg:border-r lg:border-purple/25">
-            <div className="h-12 w-12 rounded-[16px] bg-purple-tint text-purple flex items-center justify-center shrink-0">
-              <Users size={20} className="stroke-[2.25]" />
-            </div>
-            <div className="flex flex-col">
-              <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-ink/75 block leading-none mb-2">
-                STUDENTS ENGAGED
-              </span>
-              <span className="font-display font-bold text-3xl sm:text-4xl text-purple block leading-none mb-2">
-                <CountUp to={100} suffix="+" />
-              </span>
-              <span className="font-sans text-[12px] text-ink/65 block leading-snug">
-                Active learners & contributors
-              </span>
-            </div>
-          </div>
-
-          {/* Stat 3: Karma Points */}
-          <div className="flex items-center gap-4 lg:px-8 lg:border-r lg:border-purple/25">
-            <div className="h-12 w-12 rounded-[16px] bg-purple-tint text-purple flex items-center justify-center shrink-0">
-              <Star size={20} className="stroke-[2.25]" />
-            </div>
-            <div className="flex flex-col">
-              <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-ink/75 block leading-none mb-2">
-                KARMA POINTS
-              </span>
-              <span className="font-display font-bold text-3xl sm:text-4xl text-purple block leading-none mb-2">
-                <CountUp to={300} suffix="K+" />
-              </span>
-              <span className="font-sans text-[12px] text-ink/65 block leading-snug">
-                Points earned through challenges & contributions
-              </span>
-            </div>
-          </div>
-
-          {/* Stat 4: Impact Created */}
-          <div className="flex items-center gap-4 lg:pl-8">
-            <div className="h-12 w-12 rounded-[16px] bg-purple-tint text-purple flex items-center justify-center shrink-0">
-              <Rocket size={20} className="stroke-[2.25]" />
-            </div>
-            <div className="flex flex-col">
-              <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-ink/75 block leading-none mb-2">
-                IMPACT CREATED
-              </span>
-              <span className="font-display font-bold text-4xl sm:text-5xl text-purple block leading-none mb-1">
-                &infin;
-              </span>
-              <span className="font-sans text-[12px] text-ink/65 block leading-snug">
-                Ideas shipped. Impact multiplied.
-              </span>
-            </div>
-          </div>
-
+          ))}
         </div>
       </motion.div>
     </Section>

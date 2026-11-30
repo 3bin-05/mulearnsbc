@@ -223,7 +223,7 @@ export default function Forge() {
   };
 
   return (
-    <Section id="forge" tone="light" className="relative overflow-hidden">
+    <Section id="forge" tone="light" className="relative overflow-hidden !pt-12 md:!pt-16 lg:!pt-20">
       {/* Sparkles / Background Accents */}
       <div className="absolute top-12 left-1/4 w-72 h-72 bg-purple/5 rounded-full blur-3xl pointer-events-none -z-10" />
       <div className="absolute bottom-12 right-1/4 w-96 h-96 bg-purple/5 rounded-full blur-3xl pointer-events-none -z-10" />

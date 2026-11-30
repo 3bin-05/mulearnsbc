@@ -29,17 +29,17 @@ export default function Circles() {
     <Section id="circles" tone="off-white" className="relative">
       
       {/* 1. Header (Above grid) */}
-      <div className="relative mb-16 z-10">
+      <div className="relative mb-8 sm:mb-10 z-10">
         <motion.div
           ref={refHeader}
           animate={inViewHeader ? { opacity: 1, y: 0 } : { opacity: 0, y: shouldReduceMotion ? 0 : 24 }}
           transition={{ duration: shouldReduceMotion ? 0 : 0.6, ease: [0.16, 1, 0.3, 1] }}
         >
-          <span className="inline-block font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-purple relative mb-6">
+          <span className="inline-block font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-purple">
             HOW WE LEARN
-            <div className="w-8 h-[2px] bg-purple mt-2 mb-6" />
           </span>
-          <h2 className="font-display font-semibold text-[38px] sm:text-[46px] tracking-tight text-ink mt-2 mb-6 leading-[1.15]">
+          <div className="w-8 h-[2px] bg-purple mt-2 mb-4" />
+          <h2 className="font-display font-semibold text-[38px] sm:text-[46px] tracking-tight text-ink mb-4 leading-[1.15]">
             Learning Circles,<br />
             together
             <span className="font-cursive text-purple text-[46px] sm:text-[56px] leading-none inline-block rotate-[-2deg] ml-1"> we grow  </span>  
@@ -52,9 +52,9 @@ export default function Circles() {
       </div>
 
       {/* 2. Grid containing steps & diagram */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
         {/* Left Column: Steps */}
-        <div className="lg:col-span-7 space-y-12">
+        <div className="lg:col-span-7 space-y-8 sm:space-y-10">
           {/* Step 01 */}
           <div 
             ref={refStep1}

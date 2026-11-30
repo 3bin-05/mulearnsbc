@@ -23,7 +23,7 @@ export default function Hero() {
   return (
     <section
       id="hero"
-      className="relative bg-white text-ink pt-[74px] sm:pt-[68px] pb-3 sm:pb-4 px-3 sm:px-5 lg:px-6 select-none"
+      className="relative bg-white text-ink pt-[74px] sm:pt-[68px] pb-2 px-3 sm:px-5 lg:px-6 select-none"
     >
       {/* Rounded Hero Image Container */}
       <div className="relative w-full max-w-[1440px] mx-auto rounded-[24px] sm:rounded-[32px] overflow-hidden min-h-[calc(100svh-5.75rem)] sm:min-h-[700px] lg:min-h-[calc(100vh-5.25rem)] lg:max-h-[820px] flex flex-col items-center justify-start">
@@ -47,7 +47,7 @@ export default function Hero() {
             className="font-mono text-[9.5px] sm:text-[11px] font-medium uppercase tracking-[0.15em] sm:tracking-[0.22em] leading-relaxed text-ink/55 mb-3 sm:mb-2.5"
           >
             SREE BUDDHA COLLEGE OF ENGINEERING ·{' '}
-            <span className="text-purple font-semibold">µLEARN SBC</span>
+            <span className="text-purple font-semibold normal-case">µLEARN SBC</span>
           </motion.p>
 
           {/* Main Heading */}
