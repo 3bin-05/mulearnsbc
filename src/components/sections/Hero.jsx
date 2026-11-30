@@ -1,13 +1,12 @@
 import React from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
-import { Calendar, Users, Star, ChevronRight } from 'lucide-react';
-import CountUp from '../reactbits/CountUp';
-import studentSketch from '../../assets/student_sketch.png';
+import { ArrowRight } from 'lucide-react';
+import muHeroAvif from '../../../muhero.avif';
+import muHeroWebp from '../../../muhero.webp';
 
 /**
- * Re-designed Hero Section Component (Strictly matching reference image).
- * Tone: Pure White (bg-white text-ink).
- * Matches the layout, typography, visual depth, and structure of the reference image exactly.
+ * Hero Section Component.
+ * Uses muhero.avif / muhero.webp inside a rounded container with centered overlay typography and CTAs.
  */
 export default function Hero() {
   const shouldReduceMotion = useReducedMotion();
@@ -19,169 +18,94 @@ export default function Hero() {
     return { duration, delay, ease: [0.16, 1, 0.3, 1] };
   };
 
-  const getInitialY = (yVal) => {
-    return shouldReduceMotion ? 0 : yVal;
-  };
+  const getInitialY = (yVal) => (shouldReduceMotion ? 0 : yVal);
 
   return (
     <section
       id="hero"
-      className="relative min-h-screen flex flex-col items-center justify-start text-ink pt-32 pb-16 overflow-hidden select-none bg-white"
-      style={{
-        backgroundImage: 'radial-gradient(circle at 85% 50%, #F3EEFF 0%, #FFFFFF 75%)'
-      }}
+      className="relative bg-white text-ink pt-16 sm:pt-[68px] pb-4 px-3 sm:px-5 lg:px-6 select-none"
     >
-      {/* Subtle light grey-purple background grid */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-0"
-        style={{
-          backgroundImage:
-            'linear-gradient(to right, rgba(124, 58, 237, 0.05) 1px, transparent 1px), linear-gradient(to bottom, rgba(124, 58, 237, 0.05) 1px, transparent 1px)',
-          backgroundSize: '44px 44px',
-          maskImage: 'radial-gradient(ellipse 85% 75% at 50% 45%, black 35%, transparent 100%)',
-          WebkitMaskImage: 'radial-gradient(ellipse 85% 75% at 50% 45%, black 35%, transparent 100%)',
-        }}
-      />
+      {/* Rounded Hero Image Container */}
+      <div className="relative w-full max-w-[1440px] mx-auto rounded-[24px] sm:rounded-[32px] overflow-hidden min-h-[580px] sm:min-h-[660px] lg:min-h-[calc(100vh-5.25rem)] lg:max-h-[820px] flex flex-col items-center justify-start">
+        {/* Background Image (AVIF with WebP fallback, top ~12% cropped cleanly) */}
+        <picture className="pointer-events-none select-none absolute inset-x-0 bottom-0 h-[112%] w-full">
+          <source srcSet={muHeroAvif} type="image/avif" />
+          <img
+            src={muHeroWebp}
+            alt="µLearn SBC students collaborating"
+            className="w-full h-full object-cover object-bottom"
+          />
+        </picture>
 
-      {/* Main Grid Content Area */}
-      <div className="w-full max-w-[1180px] mx-auto px-6 grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center z-10 mb-12">
-        
-        {/* Left Column: Typography and CTAs (col-span-6) */}
-        <div className="lg:col-span-6 flex flex-col items-start text-left">
-          
-          {/* Top Tagline */}
-          <motion.div
-            initial={{ opacity: 0, y: getInitialY(15) }}
+        {/* Centered Overlay Content */}
+        <div className="relative z-10 flex flex-col items-center text-center px-6 pt-5 sm:pt-7 lg:pt-8 max-w-[780px] mx-auto">
+          {/* Eyebrow */}
+          <motion.p
+            initial={{ opacity: 0, y: getInitialY(12) }}
             animate={{ opacity: 1, y: 0 }}
-            transition={getTransition(0.6)}
-            className="flex items-center gap-2 mb-6"
+            transition={getTransition(0.55)}
+            className="font-mono text-[10px] sm:text-[11px] font-medium uppercase tracking-[0.22em] text-ink/55 mb-2.5"
           >
-            <span className="font-mono text-[13px] uppercase tracking-[0.2em] text-purple flex items-center flex-wrap">
-              MULEARN CAMPUS CODE:&nbsp;
-              <span className="relative inline-block px-1 font-bold">
-                SBC
-                <svg className="absolute -bottom-1.5 left-0 w-full h-3 text-purple" viewBox="0 0 40 10" fill="none" preserveAspectRatio="none">
-                  
-                </svg>
-              </span>
-            </span>
-          </motion.div>
+            SREE BUDDHA COLLEGE OF ENGINEERING ·{' '}
+            <span className="text-purple font-semibold">µLEARN SBC</span>
+          </motion.p>
 
+          {/* Main Heading */}
           <motion.h1
-            initial={{ opacity: 0, y: getInitialY(20) }}
+            initial={{ opacity: 0, y: getInitialY(18) }}
             animate={{ opacity: 1, y: 0 }}
-            transition={getTransition(0.7, 0.1)}
-            className="font-display font-semibold text-[44px] sm:text-[70px] leading-[1.08] tracking-tight text-ink mb-8 max-w-[18ch]"
+            transition={getTransition(0.65, 0.08)}
+            className="font-display font-semibold text-[36px] sm:text-[52px] lg:text-[60px] leading-[1.06] tracking-tight text-ink mb-3"
           >
-            Students today. <br />
-            <span className="font-cursive text-purple text-[46px] sm:text-[56px] leading-none inline-block rotate-[-2deg] ml-1">Impacts </span>
-            &nbsp;tomorrow.
+            Learn together. <br />
+            Build what{' '}
+            <span className="font-cursive text-purple text-[42px] sm:text-[60px] lg:text-[68px] leading-none inline-block">
+              matters.
+            </span>
           </motion.h1>
 
           {/* Subtitle */}
           <motion.p
-            initial={{ opacity: 0, y: getInitialY(20) }}
+            initial={{ opacity: 0, y: getInitialY(18) }}
             animate={{ opacity: 1, y: 0 }}
-            transition={getTransition(0.7, 0.25)}
-            className="max-w-[48ch] text-[14px] sm:text-[15px] text-ink/75 leading-relaxed mb-10 font-body"
+            transition={getTransition(0.65, 0.16)}
+            className="max-w-[54ch] text-[13px] sm:text-[14px] text-ink/70 leading-relaxed mb-5 font-body"
           >
-            Sree Buddha College of Engineering's chapter of µLearn Foundation — where students learn by doing, mentor by sharing, and ship real work in public.
+            A student community at Sree Buddha College of Engineering where students learn by
+            doing, collaborate, mentor each other, and ship real work in public.
           </motion.p>
 
-          {/* CTA Buttons Container */}
+          {/* CTA Buttons */}
           <motion.div
-            initial={{ opacity: 0, y: getInitialY(20) }}
+            initial={{ opacity: 0, y: getInitialY(16) }}
             animate={{ opacity: 1, y: 0 }}
-            transition={getTransition(0.7, 0.35)}
-            className="flex flex-col gap-3 w-full sm:max-w-md"
+            transition={getTransition(0.65, 0.24)}
+            className="flex flex-wrap items-center justify-center gap-3"
           >
-            {/* Top Row: Two Buttons */}
-            <div className="flex flex-row gap-3 w-full">
-              <motion.a
-                href="https://whatsapp.com/channel/0029VbBv02ECsU9LjmgbJh0Q"
-                target="_blank"
-                rel="noopener noreferrer"
-                whileHover={{ y: -2 }}
-                transition={{ duration: 0.2, ease: "easeOut" }}
-                className="group relative flex-1 inline-flex items-center justify-center gap-2 bg-purple text-white font-body text-[13px] font-semibold px-4 py-3.5 rounded-none overflow-hidden cursor-pointer shadow-sm text-center"
-              >
-                {/* Swift background fill from left to right using pure CSS transitions */}
-                <span className="absolute inset-0 bg-[#A78BFA] scale-x-0 group-hover:scale-x-100 origin-left transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]" />
-                
-                {/* Content overlay */}
-                <span className="relative z-10 flex items-center gap-2">
-                  <span>Join the Community</span>
-                  <ChevronRight size={14} className="stroke-[2.5px]" />
-                </span>
-              </motion.a>
-              <a
-                href="#circles"
-                onClick={(e) => {
-                  e.preventDefault();
-                  document.getElementById('circles')?.scrollIntoView({ behavior: 'smooth' });
-                }}
-                className="flex-1 inline-flex items-center justify-center gap-2 bg-white hover:bg-off-white text-ink border border-hairline font-body text-[13px] font-semibold px-4 py-3.5 rounded-none transition-all duration-300 cursor-pointer hover:-translate-y-0.5 active:scale-95 text-center"
-              >
-                <span>Explore Circles</span>
-                <ChevronRight size={14} className="text-purple stroke-[2.5px]" />
-              </a>
-            </div>
-
-            {/* Bottom Row: Discord Button */}
-            <motion.a
-              href="https://discord.gg/mTuerRmEAr"
+            <a
+              href="https://whatsapp.com/channel/0029VbBv02ECsU9LjmgbJh0Q"
               target="_blank"
               rel="noopener noreferrer"
-              whileHover={{ y: -2 }}
-              transition={{ duration: 0.2, ease: "easeOut" }}
-              className="group relative w-full inline-flex items-center justify-center gap-2 bg-purple text-white font-body text-[13px] font-semibold px-6 py-3.5 rounded-none overflow-hidden cursor-pointer shadow-sm text-center"
+              className="inline-flex items-center justify-center gap-2 bg-purple hover:bg-purple-dark text-white font-body text-[12.5px] sm:text-[13px] font-semibold px-5 py-2.5 rounded-lg shadow-sm transition-all duration-200 hover:-translate-y-0.5"
             >
-              {/* Swift background fill from left to right using pure CSS transitions */}
-              <span className="absolute inset-0 bg-[#A78BFA] scale-x-0 group-hover:scale-x-100 origin-left transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]" />
-              
-              {/* Content overlay */}
-              <span className="relative z-10 flex items-center gap-2">
-                <svg
-                  viewBox="0 0 127.14 96.36"
-                  className="w-4 h-4 fill-current"
-                  aria-hidden="true"
-                >
-                  <path d="M107.7,8.07A105.15,105.15,0,0,0,77.26,0a77.19,77.19,0,0,0-3.3,6.83A96.67,96.67,0,0,0,53.22,6.83,77.19,77.19,0,0,0,49.88,0,105.15,105.15,0,0,0,19.44,8.07C3.66,31.58-1.86,54.65,1,77.53A105.73,105.73,0,0,0,32,96.36a77.7,77.7,0,0,0,6.63-10.85,68.43,68.43,0,0,1-10.4-5c.87-.64,1.71-1.32,2.51-2a75.46,75.46,0,0,0,72.6,0c.8,0.7,1.64,1.38,2.51,2a68.43,68.43,0,0,1-10.4,5,77.7,77.7,0,0,0,6.63,10.85,105.73,105.73,0,0,0,31.06-18.83C129.24,50.24,123.38,27.42,107.7,8.07ZM42.45,65.69C36.18,65.69,31,60,31,53S36.18,40.36,42.45,40.36,53.83,46,53.83,53,48.72,65.69,42.45,65.69Zm42.24,0C78.41,65.69,73.24,60,73.24,53S78.41,40.36,84.69,40.36,96.07,46,96.07,53,91,65.69,84.69,65.69Z" />
-                </svg>
-                <span>Join our Discord Server</span>
-                <ChevronRight size={14} className="stroke-[2.5px]" />
-              </span>
-            </motion.a>
+              <span>Join the Community</span>
+              <ArrowRight size={14} className="stroke-[2.2px]" />
+            </a>
+
+            <a
+              href="#circles"
+              onClick={(e) => {
+                e.preventDefault();
+                document.getElementById('circles')?.scrollIntoView({ behavior: 'smooth' });
+              }}
+              className="inline-flex items-center justify-center gap-2 bg-white hover:bg-off-white text-ink border border-hairline font-body text-[12.5px] sm:text-[13px] font-semibold px-5 py-2.5 rounded-lg shadow-sm transition-all duration-200 hover:-translate-y-0.5"
+            >
+              <span>Explore Circles</span>
+              <ArrowRight size={14} className="text-purple stroke-[2.2px]" />
+            </a>
           </motion.div>
-
         </div>
-
-        {/* Right Column: Student Sketch Illustration */}
-        <div className="lg:col-span-6 flex justify-center items-center relative py-2">
-          <div className="relative w-full max-w-[550px] lg:max-w-[610px] flex items-center justify-center">
-            <motion.img
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={getTransition(0.8, 0.2)}
-              src={studentSketch}
-              alt="Student learning and building"
-              className="w-full h-auto object-contain select-none"
-            />
-          </div>
-        </div>
-
       </div>
-
-      {/* Row 2: Stat Cards Row */}
-      <motion.div
-        initial={{ opacity: 0, y: getInitialY(30) }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={getTransition(0.8, 0.55)}
-        className="w-full max-w-[1180px] mx-auto px-6 flex flex-col md:flex-row items-center justify-between gap-8 md:gap-0 z-10 pt-4"
-      >
-        
-      </motion.div>
     </section>
   );
 }

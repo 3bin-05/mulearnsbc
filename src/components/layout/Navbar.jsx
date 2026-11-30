@@ -103,8 +103,8 @@ export default function Navbar() {
       <header 
         className={`fixed top-0 left-0 w-full z-50 select-none transition-all duration-300 bg-white/80 backdrop-blur-md hidden md:block ${
           isScrolled 
-            ? 'border-b border-hairline/80 shadow-[0_2px_15px_rgba(0,0,0,0.015)] py-4' 
-            : 'py-6'
+            ? 'border-b border-hairline/80 shadow-[0_2px_15px_rgba(0,0,0,0.015)] py-2.5' 
+            : 'py-3'
         }`}
       >
         <div className="w-full max-w-[1180px] mx-auto px-6 flex items-center justify-between">
