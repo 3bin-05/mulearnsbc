@@ -72,30 +72,11 @@ export default function Hero() {
             initial={{ opacity: 0, y: getInitialY(20) }}
             animate={{ opacity: 1, y: 0 }}
             transition={getTransition(0.7, 0.1)}
-            className="font-display font-semibold text-[clamp(2.1rem,4.4vw,4rem)] leading-[1.12] tracking-tight text-ink mb-8"
+            className="font-display font-semibold text-[44px] sm:text-[70px] leading-[1.08] tracking-tight text-ink mb-8 max-w-[18ch]"
           >
             Students today. <br />
-            <span className="inline-flex items-center whitespace-nowrap gap-2.5 sm:gap-3.5 mt-1">
-              <span
-                className="relative inline-flex items-center justify-center overflow-hidden rounded-[12px] sm:rounded-[16px] px-3 sm:px-4.5 py-1 sm:py-1.5 select-none"
-                style={{
-                  background:
-                    'radial-gradient(circle at 58% 82%, rgba(244, 114, 182, 0.92) 0%, transparent 48%), radial-gradient(circle at 18% 92%, rgba(59, 7, 100, 0.85) 0%, transparent 45%), radial-gradient(circle at 82% 18%, rgba(216, 180, 254, 0.65) 0%, transparent 42%), linear-gradient(135deg, #7C3AED 0%, #9333EA 38%, #C026D3 68%, #6D28D9 100%)',
-                  boxShadow:
-                    'inset 0 2px 4px rgba(255, 255, 255, 0.6), inset 0 -3px 6px rgba(59, 7, 100, 0.45), 0 8px 20px -6px rgba(124, 58, 237, 0.45)',
-                }}
-              >
-                {/* Subtle diagonal glossy highlight */}
-                <span
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 bg-[linear-gradient(125deg,rgba(255,255,255,0.28)_0%,transparent_40%,rgba(255,255,255,0.16)_65%,transparent_100%)]"
-                />
-                <span className="relative z-10 font-display font-bold italic text-[clamp(1.75rem,3.8vw,3.4rem)] leading-[0.95] tracking-tight text-white drop-shadow-[0_1px_2px_rgba(46,16,101,0.3)] pr-0.5">
-                  Impacts
-                </span>
-              </span>
-              <span>tomorrow.</span>
-            </span>
+            <span className="font-cursive text-purple text-[46px] sm:text-[56px] leading-none inline-block rotate-[-2deg] ml-1">Impacts </span>
+            &nbsp;tomorrow.
           </motion.h1>
 
           {/* Subtitle */}
