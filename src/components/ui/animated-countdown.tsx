@@ -289,7 +289,7 @@ function CountdownUnit({
         value={format(value)}
         animationStyle={animationStyle}
         className={cn(
-          "font-extrabold leading-none tracking-tight text-[#7C3AED] font-sans",
+          "font-extrabold leading-none tracking-tight text-[#B100CD] font-sans",
           variant === "digital" && "font-mono text-cyan-100 drop-shadow-[0_0_18px_rgba(34,211,238,0.45)]",
           sizePreset.number,
           numberClassName,

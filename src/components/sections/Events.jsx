@@ -211,7 +211,7 @@ function HeaderEventTimer({ running = [], comingSoon = [] }) {
         completionMessage="⚡ Session Started! Join Now"
         containerClassName="bg-white border border-purple-200/80 shadow-[0_10px_35px_-5px_rgba(124,58,237,0.12)] p-2 sm:p-2.5 rounded-[22px]"
         unitClassName="bg-transparent border-none px-3.5 sm:px-5 py-2.5 sm:py-3 min-w-[3.6rem] sm:min-w-[4.5rem]"
-        numberClassName="text-[#7C3AED] font-sans text-2xl sm:text-3xl font-extrabold tracking-tight"
+        numberClassName="text-[#B100CD] font-sans text-2xl sm:text-3xl font-extrabold tracking-tight"
         labelClassName="text-zinc-500 font-sans text-[10px] sm:text-[11px] uppercase tracking-wider font-bold mt-1.5"
       />
     </div>

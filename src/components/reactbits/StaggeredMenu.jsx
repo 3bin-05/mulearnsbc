@@ -4,7 +4,7 @@ import './StaggeredMenu.css';
 
 export const StaggeredMenu = ({
   position = 'right',
-  colors = ['#F3EEFF', '#7C3AED'],
+  colors = ['#F3EEFF', '#B100CD'],
   items = [],
   socialItems = [],
   displaySocials = true,
@@ -13,7 +13,7 @@ export const StaggeredMenu = ({
   logoUrl = '/src/assets/sbc.png',
   menuButtonColor = '#17171B',
   openMenuButtonColor = '#17171B',
-  accentColor = '#7C3AED',
+  accentColor = '#B100CD',
   changeMenuColorOnOpen = true,
   isFixed = false,
   closeOnClickAway = true,
@@ -379,7 +379,7 @@ export const StaggeredMenu = ({
     >
       <div ref={preLayersRef} className="sm-prelayers" aria-hidden="true">
         {(() => {
-          const raw = colors && colors.length ? colors.slice(0, 4) : ['#F3EEFF', '#7C3AED'];
+          const raw = colors && colors.length ? colors.slice(0, 4) : ['#F3EEFF', '#B100CD'];
           let arr = [...raw];
           if (arr.length >= 3) {
             const mid = Math.floor(arr.length / 2);

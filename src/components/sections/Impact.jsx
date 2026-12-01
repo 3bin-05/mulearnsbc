@@ -282,13 +282,13 @@ function ProjectCard({ project, index, getTransition, shouldReduceMotion }) {
                 {/* Tech Stack tags */}
                 {project.techStack && project.techStack.length > 0 && (
                   <div className="mb-6">
-                    <h4 className="text-xs font-bold uppercase tracking-wider font-mono mb-3" style={{ color: '#7C3AED' }}>Technologies Used</h4>
+                    <h4 className="text-xs font-bold uppercase tracking-wider font-mono mb-3" style={{ color: '#B100CD' }}>Technologies Used</h4>
                     <div className="flex flex-wrap gap-2">
                       {project.techStack.map((tech) => (
                         <span
                           key={tech}
                           className="font-mono text-xs font-semibold px-3 py-1.5 rounded-full select-none transition-colors duration-150"
-                          style={{ color: '#7C3AED', background: '#F3EEFF', border: '1px solid rgba(124,58,237,0.2)' }}
+                          style={{ color: '#B100CD', background: '#FDF2FF', border: '1px solid rgba(177,0,205,0.2)' }}
                         >
                           {tech}
                         </span>

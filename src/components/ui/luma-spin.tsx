@@ -1,8 +1,8 @@
 export const Component = () => {
   return (
     <div className="relative w-[65px] aspect-square">
-      <span className="absolute rounded-[50px] animate-loaderAnim shadow-[inset_0_0_0_3px_#7C3AED]" />
-      <span className="absolute rounded-[50px] animate-loaderAnim animation-delay shadow-[inset_0_0_0_3px_#7C3AED]" />
+      <span className="absolute rounded-[50px] animate-loaderAnim shadow-[inset_0_0_0_3px_#B100CD]" />
+      <span className="absolute rounded-[50px] animate-loaderAnim animation-delay shadow-[inset_0_0_0_3px_#B100CD]" />
       <style>{`
         @keyframes loaderAnim {
           0% {

@@ -220,9 +220,9 @@ export default function Navbar() {
           menuButtonColor="#17171B"
           openMenuButtonColor="#17171B"
           changeMenuColorOnOpen={true}
-          colors={['#F3EEFF', '#7C3AED']}
+          colors={['#F3EEFF', '#B100CD']}
           logoUrl={sbcLogo}
-          accentColor="#7C3AED"
+          accentColor="#B100CD"
           className={isScrolled ? 'sm-scrolled' : ''}
         />
       </div>

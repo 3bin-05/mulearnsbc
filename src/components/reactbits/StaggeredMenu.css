@@ -64,7 +64,7 @@
 }
 
 .sm-toggle:focus-visible {
-  outline: 2px solid #7C3AED;
+  outline: 2px solid #B100CD;
   outline-offset: 4px;
   border-radius: 4px;
 }
@@ -196,7 +196,7 @@
   margin: 0;
   font-size: 1rem;
   font-weight: 500;
-  color: var(--sm-accent, #7C3AED);
+  color: var(--sm-accent, #B100CD);
 }
 
 .sm-socials-list {
@@ -223,7 +223,7 @@
 }
 
 .sm-socials-link:focus-visible {
-  outline: 2px solid var(--sm-accent, #7C3AED);
+  outline: 2px solid var(--sm-accent, #B100CD);
   outline-offset: 3px;
 }
 
@@ -249,7 +249,7 @@
 }
 
 .sm-socials-link:hover {
-  color: var(--sm-accent, #7C3AED);
+  color: var(--sm-accent, #B100CD);
 }
 
 .sm-panel-title {
@@ -310,7 +310,7 @@
 }
 
 .sm-panel-item:hover {
-  color: var(--sm-accent, #7C3AED);
+  color: var(--sm-accent, #B100CD);
 }
 
 .sm-panel-list[data-numbering] {
@@ -325,7 +325,7 @@
   right: 2.8em;
   font-size: 18px;
   font-weight: 400;
-  color: var(--sm-accent, #7C3AED);
+  color: var(--sm-accent, #B100CD);
   letter-spacing: 0;
   pointer-events: none;
   user-select: none;
